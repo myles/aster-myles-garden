@@ -40,15 +40,21 @@ export function buildChartRecord(
   _validateLocalDetails(details);
   const isBirthTimeKnown =
     disclosure === TimeDisclosure.Include && details.time !== undefined;
+  const bornAt = toUtc(
+    {
+      ...details.date,
+      ...(isBirthTimeKnown ? details.time! : NOON_TIME),
+    },
+    details.place.timeZone,
+  );
+  // The local date can be in range while the UTC instant isn't.
+  const utcYear = bornAt.getUTCFullYear();
+  if (utcYear < 1 || utcYear > 9999) {
+    throw new Error("Invalid birth date or time zone.");
+  }
   const record = chart.$parse({
     $type: chart.$type,
-    bornAt: toUtc(
-      {
-        ...details.date,
-        ...(isBirthTimeKnown ? details.time! : NOON_TIME),
-      },
-      details.place.timeZone,
-    ).toISOString(),
+    bornAt: bornAt.toISOString(),
     isBirthTimeKnown,
     location: {
       latitude: String(details.place.latitude),
@@ -150,6 +156,11 @@ function _validateLocalDetails(details: BirthDetails): void {
       details.time.minute > 59)
   ) {
     throw new Error("Invalid birth time.");
+  }
+  if (
+    new TextEncoder().encode(details.place.name).length > MAX_PLACE_NAME_BYTES
+  ) {
+    throw new Error("The place name is too long.");
   }
 }
 

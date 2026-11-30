@@ -16,7 +16,10 @@ type DidDocument = {
 export async function resolvePdsUrl(did: string): Promise<string> {
   const response = await fetch(`${PLC_DIRECTORY_URL}/${did}`);
   if (!response.ok) {
-    throw new Error(`Resolving ${did} failed with ${response.status}.`);
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `Resolving ${did} failed with ${response.status}: ${detail}`.trim(),
+    );
   }
 
   const document = (await response.json()) as DidDocument;

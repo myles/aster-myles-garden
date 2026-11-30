@@ -249,6 +249,15 @@ describe("AtprotoApp", () => {
       expect(screen.queryByRole("heading", CHART_HEADING)).toBeNull();
       expect(screen.getByLabelText("Your handle")).toBeTruthy();
     });
+    it("clears the chart even when signing out fails", async () => {
+      client.signOut.mockRejectedValueOnce(new Error("offline"));
+      render(AtprotoApp);
+      await findChart();
+      await click("Sign out");
+      expect(client.dispose).toHaveBeenCalled();
+      expect(screen.queryByRole("heading", CHART_HEADING)).toBeNull();
+      expect(screen.getByLabelText("Your handle")).toBeTruthy();
+    });
   });
 
   describe("comparing with other people", () => {
