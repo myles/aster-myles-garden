@@ -15,6 +15,8 @@ import { AtUri } from "@atproto/syntax";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import type * as strongRef from "@/lexicons/com/atproto/repo/strongRef";
+
 import { ASTER_DID, ASTER_HANDLE, PUBLICATION_URI, SITE_URL } from "@/consts";
 import * as appPost from "@/lexicons/app/bsky/feed/post";
 import * as siteDocument from "@/lexicons/site/standard/document";
@@ -77,9 +79,17 @@ function createPublishClient(activeClient: Client): PublishClient {
         PUBLICATION_URI,
       ),
     createDocument: async (document) =>
-      (await activeClient.createRecord(document)).body,
+      _toStrongRef((await activeClient.createRecord(document)).body),
     putDocument: async (uri, document) =>
-      (await activeClient.putRecord(document, new AtUri(uri).rkey)).body,
-    createPost: (post) => activeClient.create(appPost, post),
+      _toStrongRef(
+        (await activeClient.putRecord(document, new AtUri(uri).rkey)).body,
+      ),
+    createPost: async (post) =>
+      _toStrongRef(await activeClient.create(appPost, post)),
   };
+}
+
+/** Only a record's uri and cid, without the commit details. */
+function _toStrongRef({ uri, cid }: strongRef.Main): strongRef.Main {
+  return { uri, cid };
 }

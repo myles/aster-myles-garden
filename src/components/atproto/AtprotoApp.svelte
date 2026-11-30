@@ -127,18 +127,27 @@
 
   async function signOut(): Promise<void> {
     await runAction(async () => {
-      await connection?.signOut();
-      await connection?.dispose();
-      connection = undefined;
-      savedDetails = undefined;
-      savedChart = undefined;
-      people = [];
-      selectedRkey = "";
-      peopleError = "";
-      space = "";
-      stage = Stage.SignedOut;
-      status = "Signed out.";
+      const closing = connection;
+      try {
+        await closing?.signOut();
+      } finally {
+        // Clear local state even when revoking the token fails.
+        _clearSession();
+        await closing?.dispose();
+      }
     });
+  }
+
+  function _clearSession(): void {
+    connection = undefined;
+    savedDetails = undefined;
+    savedChart = undefined;
+    people = [];
+    selectedRkey = "";
+    peopleError = "";
+    space = "";
+    stage = Stage.SignedOut;
+    status = "Signed out.";
   }
 
   // The Space and chart persist on the PDS, so a resumed session shows them.

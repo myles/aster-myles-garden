@@ -59,7 +59,8 @@
   let isTimeUnknown = $state(seed ? !seed.time : false);
   let place: Place | undefined = $state.raw(seed?.place);
   let houseSystem = $state(seed?.houseSystem ?? DEFAULT_HOUSE_SYSTEM);
-  let shouldIncludeTime = $state(false);
+  // A saved time was disclosed before, so keep it unless they untick it.
+  let shouldIncludeTime = $state(seed?.time !== undefined);
   let hasConsented = $state(false);
 
   const isPerson = $derived(owner === ChartOwner.Person);

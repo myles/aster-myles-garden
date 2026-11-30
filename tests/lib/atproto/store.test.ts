@@ -16,6 +16,10 @@ const RECORD = buildChartRecord(
   new Date("2026-11-13T12:00:00Z"),
 );
 
+function listed(rkey: string, value: unknown) {
+  return { collection: CHART_COLLECTION, rkey, cid: "bafy", value };
+}
+
 function createStore() {
   const fetchHandler = vi.fn().mockResolvedValue(Response.json({}));
   const session = { did: DID, fetchHandler };
@@ -169,6 +173,15 @@ describe("SpaceChartStore", () => {
       await expect(store.loadChart()).rejects.toThrow("Couldn't load");
     },
   );
+  it("reports the status when an error body isn't JSON", async () => {
+    const { store, fetchHandler } = createStore();
+    fetchHandler.mockResolvedValue(
+      new Response("<html>Bad gateway</html>", { status: 502 }),
+    );
+    await expect(store.loadChart()).rejects.toThrow("502");
+    await expect(store.findSpace()).rejects.toThrow("502");
+    await expect(store.createSpace()).rejects.toThrow("502");
+  });
   it("rejects malformed record responses", async () => {
     const { store, fetchHandler } = createStore();
     fetchHandler.mockResolvedValue(Response.json({ value: {} }));
@@ -223,10 +236,6 @@ describe("SpaceChartStore people", () => {
     new Date("2026-11-13T12:00:00Z"),
   );
 
-  function listed(rkey: string, value: unknown) {
-    return { collection: CHART_COLLECTION, rkey, cid: "bafy", value };
-  }
-
   it("lists everyone but the account itself, across pages", async () => {
     const { store, fetchHandler } = createStore();
     fetchHandler
@@ -257,16 +266,44 @@ describe("SpaceChartStore people", () => {
     });
     expect(fetchHandler.mock.calls[1][0]).toContain("cursor=next");
   });
-  it("surfaces listing failures and malformed people", async () => {
+  it("surfaces listing failures", async () => {
     const { store, fetchHandler } = createStore();
     fetchHandler.mockResolvedValueOnce(
       new Response(null, { status: HTTP_STATUS_FORBIDDEN }),
     );
     await expect(store.listPeople()).rejects.toThrow("403");
+  });
+  it("skips a malformed person instead of hiding everyone", async () => {
+    const { store, fetchHandler } = createStore();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     fetchHandler.mockResolvedValueOnce(
-      Response.json({ records: [listed(PERSON_RKEY, {})] }),
+      Response.json({
+        records: [
+          listed("3lbz2xq4kme2b", {}),
+          listed(PERSON_RKEY, PERSON_RECORD),
+        ],
+      }),
     );
-    await expect(store.listPeople()).rejects.toThrow("malformed");
+    const people = await store.listPeople();
+    expect(people.map(({ rkey }) => rkey)).toEqual([PERSON_RKEY]);
+  });
+  it("stops paging on an empty page or a repeated cursor", async () => {
+    const { store, fetchHandler } = createStore();
+    fetchHandler.mockResolvedValueOnce(
+      Response.json({ records: [], cursor: "next" }),
+    );
+    expect(await store.listPeople()).toEqual([]);
+    expect(fetchHandler).toHaveBeenCalledTimes(1);
+
+    fetchHandler.mockReset();
+    fetchHandler.mockResolvedValue(
+      Response.json({
+        records: [listed(PERSON_RKEY, PERSON_RECORD)],
+        cursor: "same",
+      }),
+    );
+    await store.listPeople();
+    expect(fetchHandler).toHaveBeenCalledTimes(2);
   });
   it("adds a person under a key the PDS chooses", async () => {
     const { store, fetchHandler } = createStore();

@@ -45,6 +45,25 @@ function createFakeClient(documents: PublishedDocument[] = []) {
 }
 
 describe("publishReleases", () => {
+  it("links the post by its strong ref alone", async () => {
+    const client = createFakeClient();
+    client.createPost.mockResolvedValueOnce({
+      ...POST_REF,
+      commit: { cid: "bafycommit", rev: "3lbz" },
+      validationStatus: "valid",
+    } as typeof POST_REF);
+
+    await publishReleases(
+      client,
+      [{ release: NEWER, publishedAt: NEWER_PUBLISHED_AT }],
+      CONTEXT,
+    );
+
+    expect(client.putDocument).toHaveBeenCalledWith(
+      DOCUMENT_REF.uri,
+      expect.objectContaining({ bskyPostRef: POST_REF }),
+    );
+  });
   it("creates the document, posts, then links the post", async () => {
     const client = createFakeClient();
 

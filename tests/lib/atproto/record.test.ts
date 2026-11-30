@@ -108,6 +108,32 @@ describe("chart records", () => {
       time: details.time,
     });
   });
+  it("rejects a date whose UTC instant is outside the supported years", () => {
+    expect(() =>
+      buildChartRecord(
+        {
+          ...CHART.details,
+          date: { year: 9999, month: 12, day: 31 },
+          time: { hour: 23, minute: 0 },
+          place: { ...CHART.details.place, timeZone: "Pacific/Honolulu" },
+        },
+        TimeDisclosure.Include,
+        UPDATED_AT,
+      ),
+    ).toThrow("Invalid birth date");
+  });
+  it("rejects a place name that is too long before saving", () => {
+    expect(() =>
+      buildChartRecord(
+        {
+          ...CHART.details,
+          place: { ...CHART.details.place, name: "é".repeat(105) },
+        },
+        TimeDisclosure.Omit,
+        UPDATED_AT,
+      ),
+    ).toThrow("place name is too long");
+  });
   it("rejects a skipped calendar date instead of saving another day", () => {
     expect(() =>
       buildChartRecord(
