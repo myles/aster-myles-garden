@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/myles/aster-myles-garden/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* add AT Protocol integration for storing birth chart ([#21](https://github.com/myles/aster-myles-garden/issues/21)) ([f586d42](https://github.com/myles/aster-myles-garden/commit/f586d427be92c9d2e8783c5b1a7373d1f96f42ef))
+
 ## [0.6.0](https://github.com/myles/aster-myles-garden/compare/v0.5.0...v0.6.0) (2026-11-23)
 
 
