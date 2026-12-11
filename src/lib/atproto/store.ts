@@ -43,7 +43,7 @@ export class SpaceChartStore {
         }),
       },
     );
-    const body = await response.json();
+    const body = await _readJson(response);
     if (!response.ok) {
       if (body?.error !== "SpaceAlreadyExists") {
         throw new Error(
@@ -71,7 +71,7 @@ export class SpaceChartStore {
     const response = await this._session.fetchHandler(
       `/xrpc/com.atproto.space.getSpace?${params}`,
     );
-    const body = await response.json();
+    const body = await _readJson(response);
     if (!response.ok) {
       // Only an explicit missing Space is absent; other errors surface.
       if (body?.error === "SpaceNotFound") {
@@ -95,15 +95,15 @@ export class SpaceChartStore {
     const response = await this._session.fetchHandler(
       `/xrpc/com.atproto.space.getRecord?${params}`,
     );
-    const body = await response.json();
+    const body = await _readJson(response);
     if (!response.ok) {
       // Only an explicit missing record is empty; other errors surface.
-      if (body.error === "RecordNotFound") {
+      if (body?.error === "RecordNotFound") {
         return undefined;
       }
       throw new Error(`Couldn't load the chart (${response.status}).`);
     }
-    return parseChartRecord(body.value);
+    return parseChartRecord(body?.value);
   }
 
   async saveChart(
@@ -137,17 +137,25 @@ export class SpaceChartStore {
       if (!response.ok) {
         throw new Error(`Couldn't list saved people (${response.status}).`);
       }
-      const body = await response.json();
-      for (const record of body.records ?? []) {
+      const body = await _readJson(response);
+      const records = body?.records ?? [];
+      for (const record of records) {
         if (record.rkey === CHART_RECORD_KEY) {
           continue;
         }
-        people.push({
-          rkey: record.rkey,
-          details: parseChartRecord(record.value),
-        });
+        // One bad record (such as an old draft) mustn't hide the rest.
+        try {
+          people.push({
+            rkey: record.rkey,
+            details: parseChartRecord(record.value),
+          });
+        } catch (cause) {
+          console.warn(`Skipping saved person ${record.rkey}:`, cause);
+        }
       }
-      cursor = body.cursor;
+      // Stop on an empty page or a cursor that didn't move.
+      const next = body?.cursor;
+      cursor = records.length > 0 && next !== cursor ? next : undefined;
     } while (cursor);
     return people;
   }
@@ -223,4 +231,13 @@ function _assertPersonKey(rkey: string): string {
     throw new Error("That key holds your own chart.");
   }
   return rkey;
+}
+
+/** The response's JSON, or undefined when the body isn't JSON. */
+async function _readJson(response: Response): Promise<any> {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
 }
