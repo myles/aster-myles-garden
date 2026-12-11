@@ -74,9 +74,9 @@ After changing the manifest or Aster's drafts:
 
 Run `npm test -- tests/lib/atproto tests/components/atproto` for the unit tests. `e2e/atproto.spec.ts` checks the production build serves `/app/`, loads the real OAuth SDK without errors and keeps sign-in disabled without JavaScript; it never signs in.
 
-Every `@atproto/*` package is pinned exactly to the same Spaces alpha, `0.0.0-spaces-alpha-20261117141222`: only the alpha understands `space` definitions, and this alpha pins its own dependencies exactly, so no overrides are needed. Earlier alphas used prerelease ranges that resolved to broken packages; pin any future alpha exactly too. The incomplete generated `@atproto/api` package is not used. `store.ts` is the only place with raw Space endpoints, so protocol changes stay local.
+Every direct `@atproto/*` dependency is pinned exactly to a stable release; `package-lock.json` fixes the versions they pull in. Stable releases understand `space` definitions, so the Spaces alpha builds are no longer needed. Upgrade these packages together, then rebuild the schemas. The incomplete generated `@atproto/api` package is not used. `store.ts` is the only place with raw Space endpoints, so protocol changes stay local.
 
-The SDK depends on Zod 3, which has a high-severity advisory (“Zod can exhaust memory while validating oversized constrained collections”, `zod <4.6.6`). `package.json` overrides it to Zod 4. The SDK's schemas still parse and reject as expected in the unit and browser tests, but this is not an upstream-supported combination: re-check sign-in end to end after any SDK or Zod update, and drop the override once the SDK moves to Zod 4.
+The pinned SDK expects Zod 3. Aster keeps Zod 4.6.7 or newer for the collection validation fix in [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). The install script updates the pinned OAuth resolver to read validation issues through the `issues` property shared by Zod 3 and 4. Revisit the patch and run a live sign-in after upgrading the SDK.
 
 A live OAuth/PDS round trip still requires a real account and provider, plus provider-side resolution of the Space type declaration. Unit tests use fake sessions; they do not prove provider interoperability or the Space's privacy policy.
 
@@ -84,7 +84,7 @@ References: [Spaces alpha](https://atproto.com/blog/atproto-spaces-alpha), [curr
 
 ## Pre-publication review
 
-The Space's consent label is `title: "aster.myles.garden"`, using the field supported by the pinned November alpha SDK. The old `name` field has been removed. The record remains `garden.myles.aster.chart`, with a singleton `self` key and calculation inputs rather than computed results.
+The Space's consent label is `title: "aster.myles.garden"`, using the field supported by the pinned SDK. The old `name` field has been removed. The record remains `garden.myles.aster.chart`, with a singleton `self` key and calculation inputs rather than computed results.
 
 Tests validate both declarations with `@atproto/lex-document` and validate emitted records against the chart schema compiled by the same SDK. Runtime validation now counts the place-name bound as UTF-8 bytes and checks `updatedAt` with the protocol's datetime validator. Regression tests reproduce both mismatches before their fixes.
 

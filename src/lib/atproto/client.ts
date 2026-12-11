@@ -25,7 +25,7 @@ export async function createAtprotoClient(
 ): Promise<AtprotoClient> {
   const origin = parseAppOrigin(pageUrl);
 
-  // The alpha SDK stays outside the main application and server rendering.
+  // The OAuth SDK stays outside the main application and server rendering.
   const { BrowserOAuthClient } = await import("@atproto/oauth-client-browser");
   const client = new BrowserOAuthClient({
     clientMetadata: buildClientMetadata(origin),

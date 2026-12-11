@@ -59,7 +59,7 @@
   let isTimeUnknown = $state(seed ? !seed.time : false);
   let place: Place | undefined = $state.raw(seed?.place);
   let houseSystem = $state(seed?.houseSystem ?? DEFAULT_HOUSE_SYSTEM);
-  let shouldIncludeTime = $state(false);
+  let shouldIncludeTime = $state(seed?.time !== undefined);
   let hasConsented = $state(false);
 
   const isPerson = $derived(owner === ChartOwner.Person);
@@ -119,7 +119,7 @@
     {/if}
     <BirthFields
       {idPrefix}
-      timeHint="Local birth time. Omitted from the record by default."
+      timeHint="Local birth time. Use the checkbox below to control whether it is saved."
       bind:date
       bind:time
       bind:isTimeUnknown

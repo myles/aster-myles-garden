@@ -22,6 +22,10 @@ function createStore() {
   return { store: new SpaceChartStore(session), fetchHandler };
 }
 
+function listed(rkey: string, value: unknown) {
+  return { collection: CHART_COLLECTION, rkey, cid: "bafy", value };
+}
+
 describe("SpaceChartStore", () => {
   it("keeps the chart in the signed-in account's personal Space", () => {
     expect(SPACE).toBe(`at:space/${DID}/${SPACE_TYPE}/${SPACE_KEY}`);
@@ -222,10 +226,6 @@ describe("SpaceChartStore people", () => {
     TimeDisclosure.Include,
     new Date("2026-11-13T12:00:00Z"),
   );
-
-  function listed(rkey: string, value: unknown) {
-    return { collection: CHART_COLLECTION, rkey, cid: "bafy", value };
-  }
 
   it("lists everyone but the account itself, across pages", async () => {
     const { store, fetchHandler } = createStore();

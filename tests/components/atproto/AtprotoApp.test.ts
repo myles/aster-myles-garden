@@ -174,12 +174,11 @@ describe("AtprotoApp", () => {
       await click("Save my chart");
       expect(charts.saveChart).toHaveBeenCalledWith(
         expect.objectContaining({ date: CHART.details.date }),
-        TimeDisclosure.Omit,
+        TimeDisclosure.Include,
       );
       expect(charts.createSpace).not.toHaveBeenCalled();
-      // The drawn chart matches what was stored: no birth time.
       expect(createChart).toHaveBeenLastCalledWith(
-        expect.objectContaining({ time: undefined }),
+        expect.objectContaining({ time: CHART.details.time }),
       );
       expect(await findChart()).toBeTruthy();
       expect(screen.queryByLabelText("Date")).toBeNull();
@@ -191,7 +190,7 @@ describe("AtprotoApp", () => {
       expect(screen.queryByLabelText("Date")).toBeNull();
       expect(charts.saveChart).not.toHaveBeenCalled();
     });
-    it("includes time only when explicitly selected", async () => {
+    it("can explicitly remove a saved birth time", async () => {
       await startEditing();
       await fireEvent.click(screen.getByLabelText(OWNERSHIP_LABEL));
       await fireEvent.click(
@@ -200,7 +199,7 @@ describe("AtprotoApp", () => {
       await click("Save my chart");
       expect(charts.saveChart).toHaveBeenCalledWith(
         expect.objectContaining({ time: CHART.details.time }),
-        TimeDisclosure.Include,
+        TimeDisclosure.Omit,
       );
     });
     it("preserves loaded AI preferences when saving", async () => {
@@ -213,7 +212,7 @@ describe("AtprotoApp", () => {
       await click("Save my chart");
       expect(charts.saveChart).toHaveBeenCalledWith(
         expect.objectContaining({ aiPreferences }),
-        TimeDisclosure.Omit,
+        TimeDisclosure.Include,
       );
     });
     it("requires confirmation of whose details are saved", async () => {
@@ -320,8 +319,8 @@ describe("AtprotoApp", () => {
       await click("Save their chart");
       expect(charts.savePerson).toHaveBeenCalledWith(
         MUM.rkey,
-        expect.objectContaining({ name: "Mum" }),
-        TimeDisclosure.Omit,
+        expect.objectContaining({ name: "Mum", time: MUM.details.time }),
+        TimeDisclosure.Include,
       );
       expect(charts.saveChart).not.toHaveBeenCalled();
     });
@@ -366,6 +365,10 @@ describe("AtprotoApp", () => {
       await fillNewChart();
       await fireEvent.click(screen.getByLabelText(OWNERSHIP_LABEL));
       await click("Save my chart");
+      expect(charts.saveChart).toHaveBeenCalledWith(
+        expect.objectContaining({ time: { hour: 12, minute: 0 } }),
+        TimeDisclosure.Omit,
+      );
       expect(charts.createSpace).toHaveBeenCalledTimes(1);
       expect(charts.createSpace.mock.invocationCallOrder[0]).toBeLessThan(
         charts.saveChart.mock.invocationCallOrder[0],
