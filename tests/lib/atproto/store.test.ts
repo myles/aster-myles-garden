@@ -26,10 +26,6 @@ function createStore() {
   return { store: new SpaceChartStore(session), fetchHandler };
 }
 
-function listed(rkey: string, value: unknown) {
-  return { collection: CHART_COLLECTION, rkey, cid: "bafy", value };
-}
-
 describe("SpaceChartStore", () => {
   it("keeps the chart in the signed-in account's personal Space", () => {
     expect(SPACE).toBe(`at:space/${DID}/${SPACE_TYPE}/${SPACE_KEY}`);
