@@ -133,7 +133,7 @@ jobs:
     # Wheel screenshots are approved in this image; its version must match
     # @playwright/test in package-lock.json.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
 
     steps:

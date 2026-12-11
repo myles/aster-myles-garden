@@ -106,8 +106,10 @@
       Chart settings
       <span
         aria-hidden="true"
-        class="text-ink-muted inline-block group-open:rotate-90">▸</span
+        class="text-ink-muted inline-block group-open:rotate-90"
       >
+        ▸
+      </span>
     </span>
     <span data-settings-summary class="text-ink-muted font-mono text-xs">
       {summary}

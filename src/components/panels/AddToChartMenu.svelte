@@ -19,8 +19,9 @@
 </script>
 
 <div class="flex flex-col gap-2">
-  <Button variant="action" onclick={onCompare}>Compare with someone else</Button
-  >
+  <Button variant="action" onclick={onCompare}>
+    Compare with someone else
+  </Button>
   <Button variant="action" onclick={onTransits}>See transits</Button>
   <Button variant="action" onclick={onProgressions}>See progressions</Button>
   <Button variant="action" onclick={onSolarReturn}>See solar return</Button>
