@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/myles/aster-myles-garden/compare/v0.7.0...v0.7.1) (2026-12-12)
+
+
+### Bug fixes
+
+* apply the AT Protocol review fixes missing from 0.7.0 ([#60](https://github.com/myles/aster-myles-garden/issues/60)) ([264c781](https://github.com/myles/aster-myles-garden/commit/264c78190fde8666482585906f168a50b07a2fe0))
+
 ## [0.7.0](https://github.com/myles/aster-myles-garden/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 
