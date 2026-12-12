@@ -4,7 +4,7 @@ A birth chart generator that runs entirely in the browser. Give it a date, a tim
 
 Lives at [aster.myles.garden](https://aster.myles.garden). Named for the star-shaped flower — _aster_ is Greek for "star".
 
-> **Status:** working. Natal charts, comparisons, composites, transits, progressions, solar returns and lunar returns are all in place; [ROADMAP.md](./ROADMAP.md) lists what's next.
+> **Status:** working. Natal charts, comparisons, composites, transits, progressions, solar returns and lunar returns are all in place.
 
 ## Why
 
@@ -185,10 +185,6 @@ Releases are made by [release-please](https://github.com/googleapis/release-plea
 3. Merge the release PR to release. That bumps `package.json`, updates `CHANGELOG.md`, tags the commit as `v` and the version, and publishes a GitHub Release.
 
 The page's footer shows the version from `package.json`, linked to its release, so the deployed site always names the release it was built from. CI doesn't run on release PRs, since they're opened with the workflow's own token and only change the version and the changelog.
-
-## Roadmap
-
-See [ROADMAP.md](./ROADMAP.md).
 
 ## Licence
 
