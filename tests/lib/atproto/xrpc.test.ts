@@ -63,6 +63,12 @@ describe("resolvePdsUrl", () => {
 
     await expect(resolvePdsUrl(DID)).rejects.toThrow(String(HTTP_NOT_FOUND));
   });
+
+  it("includes the directory's explanation", async () => {
+    respondWith(new Response("DID not registered", { status: HTTP_NOT_FOUND }));
+
+    await expect(resolvePdsUrl(DID)).rejects.toThrow("DID not registered");
+  });
 });
 
 describe("createPublicClient", () => {

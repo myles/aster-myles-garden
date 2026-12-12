@@ -98,7 +98,10 @@ async function _publishRelease(
     : (await client.createDocument(document)).uri;
 
   const post = buildPost(release, pageUrl, context.now(), context.thumb);
-  const bskyPostRef = await client.createPost(post);
+  // A create returns more than the ref (commit, validationStatus); keep
+  // only what a strongRef holds, since it is published as-is.
+  const { uri, cid } = await client.createPost(post);
+  const bskyPostRef = { uri, cid };
   await client.putDocument(documentUri, { ...document, bskyPostRef });
 
   return existing ? PublishOutcome.Resumed : PublishOutcome.Published;
