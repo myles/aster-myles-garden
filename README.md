@@ -196,8 +196,6 @@ The page's footer shows the version from `package.json`, linked to its release, 
 
 This project bundles the Swiss Ephemeris, and three of its data files in `public/ephemeris/` (copied from `@swisseph/node`), which are dual-licensed under the AGPL or a commercial licence from Astrodienst AG. Because the compiled library is shipped to the browser, the app as a whole is distributed under the AGPL. Code original to this repository is authored by me, but the combined, deployed work carries AGPL terms — including the obligation to make source available.
 
-The wheel's planet and sign symbols are outlines from the Noto Sans Symbols, Noto Sans Symbols 2 and Noto Sans Math fonts, under the SIL Open Font License 1.1 (`src/lib/wheel/glyphs-license.txt`). `scripts/glyphs-build.py` rebuilds them.
-
 If you want to build on this in a closed-source or permissively-licensed project, you'll need either a commercial Swiss Ephemeris licence or a different ephemeris engine.
 
 ## Acknowledgements
@@ -205,7 +203,7 @@ If you want to build on this in a closed-source or permissively-licensed project
 - [Swiss Ephemeris](https://www.astro.com/swisseph/) by Dieter Koch and Alois Treindl, Astrodienst AG — the calculation engine that makes this possible.
 - The maintainers of [`@swisseph/browser`](https://github.com/swisseph-js/swisseph) and `@swisseph/node`, the WASM and native bindings that bring it to the web and the API.
 - [GeoNames](https://www.geonames.org/) for place data, under CC BY 4.0.
-- [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc. for the site's icons, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`src/lib/icons/font-awesome-license.txt`). `scripts/icons-build.py` rebuilds the set; no Pro icons are used.
+- [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc. for the site's icons, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`src/lib/icons/font-awesome-license.txt`). Symbols Font Awesome doesn't have, such as Jupiter to Pluto, the nodes and most aspects, are Aster's own, drawn in its style, in `src/lib/icons/custom/`. `scripts/icons-build.py` rebuilds the set; no Pro icons are used.
 
 ## Code quality
 

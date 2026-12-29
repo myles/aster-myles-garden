@@ -3,12 +3,14 @@
 <script lang="ts">
   import HelpToggle from "@/components/guide/HelpToggle.svelte";
   import { GuideTopic } from "@/components/guide/topics";
+  import Icon from "@/components/ui/Icon.svelte";
   import {
     ELEMENT_NAMES,
     findBalance,
     MODALITY_NAMES,
   } from "@/lib/astrology/balance";
   import { BODY_INFO, type Body } from "@/lib/astrology/bodies";
+  import { ELEMENT_ICONS } from "@/lib/icons/symbols";
 
   let {
     bodies,
@@ -25,6 +27,7 @@
       heading: "Element",
       rows: balance.elements.map((group) => ({
         name: ELEMENT_NAMES[group.key],
+        icon: ELEMENT_ICONS[group.key],
         bodies: group.bodies,
       })),
     },
@@ -32,6 +35,7 @@
       heading: "Modality",
       rows: balance.modalities.map((group) => ({
         name: MODALITY_NAMES[group.key],
+        icon: undefined,
         bodies: group.bodies,
       })),
     },
@@ -58,7 +62,12 @@
       <tbody>
         {#each section.rows as row (row.name)}
           <tr>
-            <th scope="row" class="font-normal">{row.name}</th>
+            <th scope="row" class="font-normal">
+              {#if row.icon}
+                <Icon name={row.icon} class="text-ink-muted" />
+              {/if}
+              {row.name}
+            </th>
             <td class="text-right tabular-nums">{row.bodies.length}</td>
             <td>{row.bodies.length > 0 ? listBodies(row.bodies) : "None"}</td>
           </tr>

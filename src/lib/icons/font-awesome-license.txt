@@ -8,3 +8,6 @@ Full Font Awesome Free licence: https://fontawesome.com/license/free
 
 Aster uses each icon's path unchanged. No Font Awesome Pro icons are
 included.
+
+The icons in ./custom are Aster's own, drawn in Font Awesome's style, and
+are covered by this repository's licence.

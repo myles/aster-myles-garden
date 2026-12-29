@@ -90,7 +90,7 @@ describe("ChartView", () => {
     const mars = within(table).getByText(/Mars$/);
     expect(mars.closest("tr")?.textContent).toMatch(/Fall/);
     expect(
-      screen.getByText(/Chart ruler: .* Mars, ruler of Aries rising\./),
+      screen.getByText(/Chart ruler: Mars, ruler of Aries rising\./),
     ).toBeTruthy();
   });
 

@@ -44,9 +44,9 @@ describe("TransitView", () => {
     const [, row] = within(table("Transits to your chart")).getAllByRole("row");
     const cells = within(row).getAllByRole("cell");
     expect(cells.slice(0, 5).map((cell) => cell.textContent?.trim())).toEqual([
-      "☉︎ Sun",
-      "□︎ Square",
-      "♂︎ Mars",
+      "Sun",
+      "Square",
+      "Mars",
       "1° 30′",
       "15 Nov 2026, 04:30",
     ]);

@@ -44,9 +44,9 @@ describe("ProgressionView", () => {
     );
     const cells = within(row).getAllByRole("cell");
     expect(cells.map((cell) => cell.textContent?.trim())).toEqual([
-      "☉︎ Sun",
-      "⚻︎ Quincunx",
-      "♂︎ Mars",
+      "Sun",
+      "Quincunx",
+      "Mars",
       "0° 30′",
     ]);
   });

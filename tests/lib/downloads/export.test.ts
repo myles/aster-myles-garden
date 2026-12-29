@@ -155,7 +155,7 @@ describe("exportWheel", () => {
     expect(file.getAttribute("height")).toBe("600");
     expect(file.querySelectorAll("path.wheel-sign")).toHaveLength(12);
     // The symbols travel as outlines, whatever fonts the file meets.
-    expect(file.querySelectorAll("path.wheel-symbol")).toHaveLength(14);
+    expect(file.querySelectorAll("path.wheel-symbol")).toHaveLength(15);
     expect(file.querySelector("desc")?.textContent).toContain("ascendant");
 
     const axisStyle = file.querySelector(".wheel-axis")?.getAttribute("style");

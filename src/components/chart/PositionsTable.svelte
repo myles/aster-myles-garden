@@ -2,6 +2,7 @@
      comparison, an overlay adds the house each body falls in on the other
      person's chart. -->
 <script lang="ts">
+  import ChartSymbol from "@/components/chart/ChartSymbol.svelte";
   import HelpToggle from "@/components/guide/HelpToggle.svelte";
   import { GuideTopic } from "@/components/guide/topics";
   import { BODY_INFO } from "@/lib/astrology/bodies";
@@ -75,7 +76,7 @@
       {#each chart.bodies as placed (placed.body)}
         {@const info = BODY_INFO[placed.body]}
         <tr>
-          <td>{info.glyph} {info.name}</td>
+          <td><ChartSymbol glyph={info.glyph} /> {info.name}</td>
           <td>{formatPlacement(placed)}</td>
           {#if chart.houses}
             <td class="text-right tabular-nums">{placed.house}</td>
@@ -110,7 +111,7 @@
   {#if chartRuler}
     {@const ruler = BODY_INFO[chartRuler.ruler]}
     <p class="mt-2 text-sm">
-      Chart ruler: {ruler.glyph}
+      Chart ruler: <ChartSymbol glyph={ruler.glyph} />
       {ruler.name}, ruler of {chartRuler.rising.name} rising.
       {#if chartRuler.modernRuler}
         Modern astrology gives {chartRuler.rising.name} to {BODY_INFO[

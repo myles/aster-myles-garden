@@ -24,12 +24,38 @@ CUSTOM_DIR = Path("src/lib/icons/custom")
 
 # Each icon Aster uses from Font Awesome Free, and its style.
 FONT_AWESOME_ICONS = [
+    # The site's controls.
     ("arrow-left", "solid"),
     ("calendar-plus", "solid"),
     ("caret-right", "solid"),
     ("download", "solid"),
     ("link", "solid"),
     ("question", "solid"),
+    # The chart's symbols that Font Awesome has. The rest are custom.
+    ("aries", "solid"),
+    ("taurus", "solid"),
+    ("gemini", "solid"),
+    ("cancer", "solid"),
+    ("leo", "solid"),
+    ("virgo", "solid"),
+    ("libra", "solid"),
+    ("scorpio", "solid"),
+    ("sagittarius", "solid"),
+    ("capricorn", "solid"),
+    ("aquarius", "solid"),
+    ("pisces", "solid"),
+    ("circle-dot", "regular"),
+    ("moon", "solid"),
+    ("mercury", "solid"),
+    ("venus", "solid"),
+    ("mars", "solid"),
+    ("circle-xmark", "regular"),
+    ("asterisk", "solid"),
+    ("square", "regular"),
+    ("fire", "solid"),
+    ("mountain", "solid"),
+    ("wind", "solid"),
+    ("droplet", "solid"),
 ]
 
 # Custom icons are drawn on Font Awesome's 20-unit canvas, with the icon
