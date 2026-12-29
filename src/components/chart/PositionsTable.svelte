@@ -5,6 +5,11 @@
   import HelpToggle from "@/components/guide/HelpToggle.svelte";
   import { GuideTopic } from "@/components/guide/topics";
   import { BODY_INFO } from "@/lib/astrology/bodies";
+  import {
+    findChartRuler,
+    findDignities,
+    formatDignities,
+  } from "@/lib/astrology/dignities";
   import type { Chart } from "@/lib/charts/chart";
   import { formatPlacement } from "@/lib/format";
   import type { HouseOverlay } from "@/lib/astrology/houses";
@@ -14,14 +19,24 @@
     chart,
     title,
     overlay,
+    showDignities = false,
   }: {
     // Only bodies and houses are read, so the sky at a moment fits too.
     chart: Pick<Chart, "bodies" | "houses">;
     title: string;
     overlay?: { heading: string; houses?: HouseOverlay };
+    /** Adds each planet's dignity, and the chart ruler below. */
+    showDignities?: boolean;
   } = $props();
 
   const overlayHouses = $derived(overlay?.houses);
+
+  // Without a birth time there's no ascendant, so no chart ruler.
+  const chartRuler = $derived(
+    showDignities && chart.houses
+      ? findChartRuler(chart.houses.ascendant)
+      : undefined,
+  );
 
   const angles = $derived(
     chart.houses
@@ -46,6 +61,9 @@
         {#if chart.houses}
           <th scope="col" class="text-right">House</th>
         {/if}
+        {#if showDignities}
+          <th scope="col">Dignity</th>
+        {/if}
         {#if overlay && overlayHouses}
           <th scope="col" class="text-right">
             {overlay.heading}
@@ -62,6 +80,11 @@
           {#if chart.houses}
             <td class="text-right tabular-nums">{placed.house}</td>
           {/if}
+          {#if showDignities}
+            <td>
+              {formatDignities(findDignities(placed.body, placed.longitude))}
+            </td>
+          {/if}
           {#if overlayHouses}
             <td class="text-right tabular-nums">
               {overlayHouses[placed.body]}
@@ -74,6 +97,9 @@
           <td>{angle.name}</td>
           <td>{formatLongitude(angle.longitude)}</td>
           <td></td>
+          {#if showDignities}
+            <td></td>
+          {/if}
           {#if overlayHouses}
             <td></td>
           {/if}
@@ -81,4 +107,16 @@
       {/each}
     </tbody>
   </table>
+  {#if chartRuler}
+    {@const ruler = BODY_INFO[chartRuler.ruler]}
+    <p class="mt-2 text-sm">
+      Chart ruler: {ruler.glyph}
+      {ruler.name}, ruler of {chartRuler.rising.name} rising.
+      {#if chartRuler.modernRuler}
+        Modern astrology gives {chartRuler.rising.name} to {BODY_INFO[
+          chartRuler.modernRuler
+        ].name}.
+      {/if}
+    </p>
+  {/if}
 </div>

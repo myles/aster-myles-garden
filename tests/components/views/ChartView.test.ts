@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ChartView from "@/components/views/ChartView.svelte";
@@ -71,5 +71,24 @@ describe("ChartView", () => {
     render(ChartView, { chart: CHART });
 
     expect(screen.queryByText(/Moon phase at birth/)).toBeNull();
+  });
+
+  it("shows each planet's dignity and the chart ruler", () => {
+    render(ChartView, { chart: CHART });
+
+    const table = screen
+      .getByRole("columnheader", { name: "Dignity" })
+      .closest("table")!;
+    const mars = within(table).getByText(/Mars$/);
+    expect(mars.closest("tr")?.textContent).toMatch(/Fall/);
+    expect(
+      screen.getByText(/Chart ruler: .* Mars, ruler of Aries rising\./),
+    ).toBeTruthy();
+  });
+
+  it("leaves out the chart ruler without a birth time", () => {
+    render(ChartView, { chart: CHART_WITHOUT_TIME });
+
+    expect(screen.queryByText(/Chart ruler/)).toBeNull();
   });
 });
