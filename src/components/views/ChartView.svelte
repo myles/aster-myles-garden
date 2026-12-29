@@ -1,6 +1,7 @@
 <script lang="ts">
   import Callout from "@/components/ui/Callout.svelte";
   import ZodiacNote from "@/components/chart/ZodiacNote.svelte";
+  import AspectPatternList from "@/components/chart/AspectPatternList.svelte";
   import AspectTable from "@/components/chart/AspectTable.svelte";
   import BalanceTable from "@/components/chart/BalanceTable.svelte";
   import ChartDownloads from "@/components/chart/ChartDownloads.svelte";
@@ -22,11 +23,28 @@
     findChartMoonPhase,
     formatMoonPhase,
   } from "@/lib/astrology/moon-phase";
+  import {
+    findAspectPatterns,
+    toPatternKey,
+    type AspectPattern,
+  } from "@/lib/astrology/patterns";
   import { formatPlace } from "@/lib/places";
 
   let { chart }: { chart: Chart } = $props();
 
   let wheel: SVGSVGElement | undefined = $state();
+
+  const patterns = $derived(findAspectPatterns(chart.bodies, chart.aspects));
+  let selectedPattern: AspectPattern | undefined = $state();
+
+  // A new chart, or new settings, may not have the pattern that was
+  // picked out, so it's found again by key.
+  const highlightedPattern = $derived(
+    selectedPattern &&
+      patterns.find(
+        (pattern) => toPatternKey(pattern) === toPatternKey(selectedPattern!),
+      ),
+  );
 
   const coordinates = $derived(
     formatCoordinates(
@@ -82,7 +100,7 @@
     </Callout>
   {/if}
 
-  <ChartWheel {chart} bind:svg={wheel} />
+  <ChartWheel {chart} highlight={highlightedPattern} bind:svg={wheel} />
 
   {#if moonPhase}
     <p class="-mt-2 mb-6 text-center text-sm">
@@ -96,10 +114,13 @@
   <div class="grid gap-8 xl:grid-cols-2">
     <PositionsTable {chart} title="Positions" showDignities />
 
-    <AspectTable
-      aspects={chart.aspects}
-      settings={chart.details.aspectSettings}
-    />
+    <div>
+      <AspectTable
+        aspects={chart.aspects}
+        settings={chart.details.aspectSettings}
+      />
+      <AspectPatternList {patterns} bind:selected={selectedPattern} />
+    </div>
 
     <BalanceTable bodies={chart.bodies} />
   </div>

@@ -13,7 +13,7 @@ import type { Chart, PlacedBody } from "@/lib/charts/chart";
 import type { HousePositions } from "@/lib/engine/ephemeris";
 
 import { ASPECT_INFO, type Aspect } from "@/lib/astrology/aspects";
-import { BODY_INFO } from "@/lib/astrology/bodies";
+import { BODY_INFO, type Body } from "@/lib/astrology/bodies";
 import { HOUSE_COUNT } from "@/lib/astrology/houses";
 import {
   DEGREES_PER_CIRCLE,
@@ -69,6 +69,12 @@ const COORDINATE_DECIMALS = 2;
 const WHEEL_TITLE_ID = "wheel-title";
 const WHEEL_DESCRIPTION_ID = "wheel-description";
 const WHEEL_TITLE = "Natal chart wheel";
+
+/**
+ * Planets and aspects to pick out, such as an aspect pattern's: their
+ * lines are drawn heavier and the other lines fainter.
+ */
+export type WheelHighlight = { bodies: Body[]; aspects: Aspect[] };
 
 /** What a single wheel draws: a natal chart, or a composite. */
 export type WheelChart = Pick<Chart, "bodies" | "houses" | "aspects">;
@@ -479,6 +485,7 @@ function drawBodies(
   bodies: PlacedBody[],
   ascendant: number,
   ring: BodyRing,
+  highlighted: ReadonlySet<Body> = new Set(),
 ): void {
   const display = spreadLongitudes(bodies.map((b) => b.longitude));
   const marks = bodies.map((body, index) =>
@@ -490,7 +497,11 @@ function drawBodies(
     .selectAll<SVGGElement, BodyMark>("g.wheel-body")
     .data(marks, (d) => d.key)
     .join("g")
-    .attr("class", ring.className)
+    .attr("class", (mark) =>
+      highlighted.has(mark.key as Body)
+        ? `${ring.className} wheel-body--highlighted`
+        : ring.className,
+    )
     .each(function (mark) {
       const group: Parent = select(this);
       group
@@ -513,9 +524,19 @@ function measureAspects(
   firstBodies: PlacedBody[],
   secondBodies: PlacedBody[],
   ascendant: number,
+  highlight?: WheelHighlight,
 ): Segment[] {
   const firstLongitudes = toLongitudes(firstBodies);
   const secondLongitudes = toLongitudes(secondBodies);
+  const highlighted = new Set(highlight?.aspects.map(toAspectKey));
+  const emphasise = (shown: Aspect) => {
+    if (!highlight) {
+      return [];
+    }
+    return highlighted.has(toAspectKey(shown))
+      ? ["wheel-aspect--highlighted"]
+      : ["wheel-aspect--dimmed"];
+  };
 
   return aspects
     .filter((aspect) => ASPECT_INFO[aspect.type].angleDegrees > 0)
@@ -537,6 +558,7 @@ function measureAspects(
           "wheel-aspect",
           `wheel-aspect--${quality}`,
           `wheel-aspect--${rank}`,
+          ...emphasise(aspect),
         ].join(" "),
       };
     });
@@ -559,8 +581,9 @@ export function drawWheel(
   element: SVGSVGElement,
   chart: WheelChart,
   title = WHEEL_TITLE,
+  highlight?: WheelHighlight,
 ): void {
-  render(element, chart, undefined, title);
+  render(element, chart, undefined, title, highlight);
 }
 
 /**
@@ -577,6 +600,7 @@ function render(
   chart: WheelChart,
   biWheel: BiWheel | undefined,
   title: string,
+  highlight?: WheelHighlight,
 ): void {
   // Without a birth time there's no ascendant, so the wheel starts at
   // 0° Aries instead, as a natural chart does.
@@ -645,14 +669,29 @@ function render(
           biWheel.outerBodies,
           ascendant,
         )
-      : measureAspects(chart.aspects, chart.bodies, chart.bodies, ascendant),
+      : measureAspects(
+          chart.aspects,
+          chart.bodies,
+          chart.bodies,
+          ascendant,
+          highlight,
+        ),
   );
-  drawBodies(layers.bodies, chart.bodies, ascendant, INNER_BODY_RING);
+  drawBodies(
+    layers.bodies,
+    chart.bodies,
+    ascendant,
+    INNER_BODY_RING,
+    new Set(highlight?.bodies),
+  );
   drawBodies(layers["outer-bodies"], biWheel?.outerBodies ?? [], ascendant, {
     ...OUTER_BODY_RING,
     titlePrefix: biWheel ? `${biWheel.outerLabel} ` : "",
   });
 }
+
+const toAspectKey = (aspect: Aspect) =>
+  [aspect.first, aspect.second].toSorted().join("|");
 
 const toLongitudes = (bodies: PlacedBody[]) =>
   new Map(bodies.map((body) => [body.body, body.longitude]));

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ChartView from "@/components/views/ChartView.svelte";
+import { AspectType } from "@/lib/astrology/aspects";
 import { Body } from "@/lib/astrology/bodies";
 
 import { CHART, CHART_WITHOUT_TIME, POLAR_CHART } from "../../fixtures/chart";
@@ -19,6 +20,13 @@ const MOON = {
 
 const FALLBACK_NOTE =
   /Placidus houses can't be cast this close to the pole, so these are Porphyry houses/;
+
+const square = (first: Body) => ({
+  first,
+  second: Body.Saturn,
+  type: AspectType.Square,
+  orbDegrees: 0,
+});
 
 describe("ChartView", () => {
   beforeEach(() => {
@@ -90,5 +98,48 @@ describe("ChartView", () => {
     render(ChartView, { chart: CHART_WITHOUT_TIME });
 
     expect(screen.queryByText(/Chart ruler/)).toBeNull();
+  });
+
+  it("lists aspect patterns and picks one out on the wheel", async () => {
+    const saturn = {
+      body: Body.Saturn,
+      longitude: 10,
+      latitude: 0,
+      speed: 0.1,
+      house: 1,
+      isRetrograde: false,
+    };
+    const { container } = render(ChartView, {
+      chart: {
+        ...CHART,
+        bodies: [...CHART.bodies, saturn],
+        aspects: [...CHART.aspects, square(Body.Sun), square(Body.Mars)],
+      },
+    });
+
+    const button = screen.getByRole("button", { name: "T-square" });
+    expect(
+      screen.getByText("Sun opposite Mars, both square Saturn"),
+    ).toBeTruthy();
+
+    await fireEvent.click(button);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      container.querySelectorAll(".wheel-aspect--highlighted"),
+    ).toHaveLength(3);
+
+    await fireEvent.click(button);
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      container.querySelectorAll(".wheel-aspect--highlighted"),
+    ).toHaveLength(0);
+  });
+
+  it("says when there are no aspect patterns", () => {
+    render(ChartView, { chart: CHART });
+
+    expect(
+      screen.getByText("No aspect patterns among these aspects."),
+    ).toBeTruthy();
   });
 });
