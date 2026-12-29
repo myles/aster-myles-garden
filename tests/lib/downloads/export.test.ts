@@ -8,6 +8,7 @@ import { compareCharts } from "@/lib/charts/synastry";
 import {
   ExportFormat,
   exportTables,
+  exportTransitCalendar,
   exportWheel,
   findPageTheme,
   SubjectKind,
@@ -22,6 +23,7 @@ import {
   PROGRESSIONS,
   SOLAR_ARC,
   SOLAR_RETURN,
+  TRANSITS,
 } from "../../fixtures/chart";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -444,6 +446,18 @@ describe("exportWheel", () => {
       "aster-london-2000-01-01-1200-lunar-return-2026-12-03-bi-wheel.csv",
     );
     expect(await downloads[0].blob.text()).toContain("Natal house");
+  });
+
+  it("downloads exact transits as a calendar, named without the chart", async () => {
+    exportTransitCalendar(TRANSITS, "America/Toronto");
+
+    expect(downloads[0].filename).toBe(
+      "aster-transits-2026-11-13-2005-utc.ics",
+    );
+    expect(downloads[0].blob.type).toBe("text/calendar");
+    const calendar = await downloads[0].blob.text();
+    expect(calendar).toContain("SUMMARY:Sun square natal Mars");
+    expect(calendar).not.toContain("London");
   });
 
   it("names transits after the chart and the moment, in UTC", async () => {

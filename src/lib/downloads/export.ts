@@ -24,6 +24,7 @@ import {
   buildTransitsCsv,
   buildReturnCsv,
 } from "@/lib/downloads/csv";
+import { buildCalendar, findCalendarEvents } from "@/lib/downloads/ics";
 import { formatCoordinates } from "@/lib/format";
 import { formatDateValue } from "@/lib/time";
 
@@ -87,6 +88,8 @@ const SVG_MIME_TYPE = "image/svg+xml";
 const PNG_MIME_TYPE = "image/png";
 const CSV_MIME_TYPE = "text/csv";
 const CSV_EXTENSION = "csv";
+const ICS_MIME_TYPE = "text/calendar";
+const ICS_EXTENSION = "ics";
 
 /** PNGs are drawn at twice the wheel's size so they stay sharp. */
 const PNG_SCALE = 2;
@@ -130,6 +133,24 @@ export function exportTables(subject: ExportSubject): void {
   const blob = new Blob([buildCsv(subject)], { type: CSV_MIME_TYPE });
 
   downloadBlob(blob, buildFilename(subject, CSV_EXTENSION));
+}
+
+/**
+ * Downloads the moments the transits are exact as a calendar file, each
+ * on its day on `timeZone`'s calendar. Its name says when the sky was
+ * read, not whose chart it is: "aster-transits-2026-11-13-2000-utc.ics".
+ */
+export function exportTransitCalendar(
+  transits: Transits,
+  timeZone: string,
+): void {
+  const calendar = buildCalendar(findCalendarEvents(transits, timeZone));
+  const blob = new Blob([calendar], { type: ICS_MIME_TYPE });
+
+  downloadBlob(
+    blob,
+    `${FILENAME_PREFIX}-transits-${describeInstant(transits.at)}.${ICS_EXTENSION}`,
+  );
 }
 
 function buildCsv(subject: ExportSubject): string {

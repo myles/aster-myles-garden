@@ -8,17 +8,19 @@ import ChartView from "@/components/views/ChartView.svelte";
 import {
   ExportFormat,
   exportTables,
+  exportTransitCalendar,
   exportWheel,
   SubjectKind,
   WheelTheme,
 } from "@/lib/downloads/export";
 
-import { CHART } from "../../fixtures/chart";
+import { CHART, TRANSITS } from "../../fixtures/chart";
 
 vi.mock("@/lib/downloads/export", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/downloads/export")>()),
   exportWheel: vi.fn(),
   exportTables: vi.fn(),
+  exportTransitCalendar: vi.fn(),
 }));
 
 function press(name: string): Promise<boolean> {
@@ -98,6 +100,51 @@ describe("ChartDownloads", () => {
 
     expect(screen.getByRole("group", { name: "Wheel" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Tables" })).toBeTruthy();
+  });
+
+  it("offers no calendar for anything but transits", () => {
+    render(ChartView, { chart: CHART });
+
+    expect(screen.queryByRole("group", { name: "Exact dates" })).toBeNull();
+  });
+
+  it("downloads exact transits as a calendar, on the visitor's days", async () => {
+    render(ChartDownloads, {
+      subject: { kind: SubjectKind.Transits, transits: TRANSITS },
+      timeZone: "America/Toronto",
+    });
+
+    expect(screen.getByRole("group", { name: "Exact dates" })).toBeTruthy();
+    await press("Download exact transits as a calendar file");
+
+    expect(exportTransitCalendar).toHaveBeenCalledWith(
+      TRANSITS,
+      "America/Toronto",
+    );
+    expect(screen.getByText(/no birth details in it/)).toBeTruthy();
+  });
+
+  it("disables the calendar when no transit is exact", () => {
+    const transits = {
+      ...TRANSITS,
+      aspects: TRANSITS.aspects.map((aspect) => ({
+        ...aspect,
+        timing: { ...aspect.timing, exact: [] },
+      })),
+    };
+    render(ChartDownloads, {
+      subject: { kind: SubjectKind.Transits, transits },
+      timeZone: "America/Toronto",
+    });
+
+    expect(
+      screen
+        .getByRole("button", {
+          name: "Download exact transits as a calendar file",
+        })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(screen.getByText(/nothing to add to a calendar/)).toBeTruthy();
   });
 
   it("disables the buttons while an export runs", async () => {
