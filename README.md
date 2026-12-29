@@ -205,6 +205,7 @@ If you want to build on this in a closed-source or permissively-licensed project
 - [Swiss Ephemeris](https://www.astro.com/swisseph/) by Dieter Koch and Alois Treindl, Astrodienst AG — the calculation engine that makes this possible.
 - The maintainers of [`@swisseph/browser`](https://github.com/swisseph-js/swisseph) and `@swisseph/node`, the WASM and native bindings that bring it to the web and the API.
 - [GeoNames](https://www.geonames.org/) for place data, under CC BY 4.0.
+- [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc. for the site's icons, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`src/lib/icons/font-awesome-license.txt`). `scripts/icons-build.py` rebuilds the set; no Pro icons are used.
 
 ## Code quality
 

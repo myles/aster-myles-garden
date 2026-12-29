@@ -5,6 +5,7 @@
 <script lang="ts">
   import HelpPanel from "@/components/guide/HelpPanel.svelte";
   import { getGuide, type GuideTopic } from "@/components/guide/topics";
+  import Icon from "@/components/ui/Icon.svelte";
 
   let {
     topic,
@@ -30,7 +31,7 @@
     aria-controls={panelId ?? ownPanelId}
     onclick={() => (isOpen = !isOpen)}
   >
-    ?
+    <Icon name="question" />
   </button>
   {#if !panelId}
     <HelpPanel
