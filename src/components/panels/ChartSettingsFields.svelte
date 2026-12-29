@@ -21,6 +21,8 @@
     zodiac = $bindable(),
     aspectSet = $bindable(),
     orbSize = $bindable(),
+    includeChiron = $bindable(),
+    highPrecision = $bindable(),
     isHouseSystemUnused,
     note,
     onchange,
@@ -30,6 +32,8 @@
     zodiac: string;
     aspectSet: AspectSet;
     orbSize: OrbSize;
+    includeChiron: boolean;
+    highPrecision: boolean;
     /** No chart on screen could have houses: there's no birth time. */
     isHouseSystemUnused: boolean;
     /** Why settings can't be remembered, when they can't. */
@@ -56,6 +60,12 @@
       ASPECT_SET_SUMMARIES[aspectSet],
       `${ORB_SIZE_NAMES[orbSize]} orbs`,
     ];
+    if (includeChiron) {
+      parts.push("Chiron");
+    }
+    if (highPrecision) {
+      parts.push("High precision");
+    }
     if (!isHouseSystemUnused) {
       parts.unshift(HOUSE_SYSTEM_NAMES[houseSystem as HouseSystem]);
     }
@@ -68,7 +78,12 @@
   const HELP_ROWS = [
     [GuideTopic.HouseSystem, GuideTopic.Zodiac],
     [GuideTopic.Aspects, GuideTopic.Orbs],
+    [GuideTopic.Chiron, GuideTopic.Precision],
   ];
+
+  // Selects, like the other settings, holding on or off.
+  const ON = "on";
+  const OFF = "off";
   const helpIdPrefix = $props.id();
   let openTopic: GuideTopic | undefined = $state();
 
@@ -172,6 +187,39 @@
       </Select>
     </Field>
     {@render rowHelp(1)}
+
+    <Field id="chiron" label="Chiron">
+      {#snippet help()}{@render settingHelp(GuideTopic.Chiron)}{/snippet}
+      <Select
+        id="chiron"
+        name="chiron"
+        bind:value={
+          () => (includeChiron ? ON : OFF),
+          (value) => (includeChiron = value === ON)
+        }
+        {onchange}
+      >
+        <option value={OFF}>Leave out</option>
+        <option value={ON}>Show</option>
+      </Select>
+    </Field>
+
+    <Field id="precision" label="Precision">
+      {#snippet help()}{@render settingHelp(GuideTopic.Precision)}{/snippet}
+      <Select
+        id="precision"
+        name="precision"
+        bind:value={
+          () => (highPrecision ? ON : OFF),
+          (value) => (highPrecision = value === ON)
+        }
+        {onchange}
+      >
+        <option value={OFF}>Standard</option>
+        <option value={ON}>High</option>
+      </Select>
+    </Field>
+    {@render rowHelp(2)}
   </div>
 </details>
 {#if note}

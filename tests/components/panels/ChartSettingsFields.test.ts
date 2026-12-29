@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GuideTopic, type GuideEntries } from "@/components/guide/topics";
 import ChartSettingsFields from "@/components/panels/ChartSettingsFields.svelte";
@@ -24,6 +24,8 @@ const DEFAULTS = {
   zodiac: TROPICAL,
   aspectSet: AspectSet.Major,
   orbSize: OrbSize.Standard,
+  includeChiron: false,
+  highPrecision: false,
   isHouseSystemUnused: false,
   note: "",
   onchange: () => {},
@@ -62,6 +64,36 @@ describe("ChartSettingsFields", () => {
     expect(summary(container)).toBe(
       "Whole Sign · Sidereal (Lahiri) · Major and minor aspects · Wide orbs",
     );
+  });
+
+  it("names Chiron and high precision when they're on", () => {
+    const { container } = render(ChartSettingsFields, {
+      ...DEFAULTS,
+      includeChiron: true,
+      highPrecision: true,
+    });
+
+    expect(summary(container)).toBe(
+      "Placidus · Tropical · Major aspects · Standard orbs · Chiron · " +
+        "High precision",
+    );
+    expect((screen.getByLabelText("Chiron") as HTMLSelectElement).value).toBe(
+      "on",
+    );
+    expect(
+      (screen.getByLabelText("Precision") as HTMLSelectElement).value,
+    ).toBe("on");
+  });
+
+  it("turns Chiron on from its setting", async () => {
+    const onchange = vi.fn();
+    render(ChartSettingsFields, { ...DEFAULTS, onchange });
+
+    const select = screen.getByLabelText("Chiron") as HTMLSelectElement;
+    expect(select.value).toBe("off");
+    await fireEvent.change(select, { target: { value: "on" } });
+
+    expect(onchange).toHaveBeenCalled();
   });
 
   it("leaves the house system out when there are no houses", () => {

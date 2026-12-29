@@ -15,7 +15,8 @@ export const PREFERENCES_KEY = "aster:preferences";
 /**
  * Bumped if the stored shape ever changes, so old data is recognised.
  * Adding the ayanamsa didn't: settings saved before it lack one, which
- * reads as the tropical zodiac they were made in.
+ * reads as the tropical zodiac they were made in. Likewise Chiron and
+ * high precision, which read as off.
  */
 const STORAGE_VERSION = 1;
 
@@ -26,6 +27,10 @@ export type ChartPreferences = {
   aspectSettings: AspectSettings;
   /** Undefined means the tropical zodiac. */
   ayanamsa?: Ayanamsa;
+  /** Undefined, as in settings saved before it, means without. */
+  includeChiron?: boolean;
+  /** Undefined, as in settings saved before it, means standard. */
+  highPrecision?: boolean;
 };
 
 /**
@@ -53,7 +58,9 @@ export function readPreferences(
     !isString(stored.houseSystem, isHouseSystem) ||
     !isString(stored.aspectSet, isAspectSet) ||
     !isString(stored.orbSize, isOrbSize) ||
-    (stored.ayanamsa !== undefined && !isString(stored.ayanamsa, isAyanamsa))
+    (stored.ayanamsa !== undefined && !isString(stored.ayanamsa, isAyanamsa)) ||
+    !isOptionalBoolean(stored.includeChiron) ||
+    !isOptionalBoolean(stored.highPrecision)
   ) {
     throw new Error(DAMAGED_MESSAGE);
   }
@@ -65,6 +72,8 @@ export function readPreferences(
       orbSize: stored.orbSize,
     },
     ayanamsa: stored.ayanamsa,
+    includeChiron: stored.includeChiron,
+    highPrecision: stored.highPrecision,
   };
 }
 
@@ -77,6 +86,8 @@ export function writePreferences(
     houseSystem: preferences.houseSystem,
     ...preferences.aspectSettings,
     ayanamsa: preferences.ayanamsa,
+    includeChiron: preferences.includeChiron,
+    highPrecision: preferences.highPrecision,
   };
 
   try {
@@ -95,6 +106,10 @@ function isString<T extends string>(
   guard: (value: string) => value is T,
 ): value is T {
   return typeof value === "string" && guard(value);
+}
+
+function isOptionalBoolean(value: unknown): value is boolean | undefined {
+  return value === undefined || typeof value === "boolean";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

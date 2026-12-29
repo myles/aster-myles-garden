@@ -2,7 +2,6 @@
 // between the UI and the ephemeris driver.
 
 import type { Ayanamsa } from "@/lib/astrology/ayanamsa";
-import type { Body } from "@/lib/astrology/bodies";
 import type { Place } from "@/lib/places";
 
 import {
@@ -10,12 +9,14 @@ import {
   type Aspect,
   type AspectSettings,
 } from "@/lib/astrology/aspects";
+import { Body } from "@/lib/astrology/bodies";
 import { findHousePoints } from "@/lib/astrology/house-points";
 import { findHouse, type HouseSystem } from "@/lib/astrology/houses";
 import { getSign, type Sign } from "@/lib/astrology/zodiac";
 import {
   browserEphemeris,
   loadEphemeris,
+  loadEphemerisFiles,
   type BodyPosition,
   type Ephemeris,
   type HousePositions,
@@ -24,7 +25,11 @@ import {
   SWE_MAX_JULIAN_DAY,
   SWE_MIN_JULIAN_DAY,
 } from "@/lib/engine/ephemeris-codes";
-import { inZodiac } from "@/lib/engine/sidereal";
+import {
+  readSky,
+  toEphemerisOptions,
+  type SkySettings,
+} from "@/lib/engine/sky";
 import { toJulianDay, toUtc, type LocalDate, type LocalTime } from "@/lib/time";
 
 export type BirthDetails = {
@@ -37,6 +42,10 @@ export type BirthDetails = {
   aspectSettings?: AspectSettings;
   /** For the sidereal zodiac. Undefined means the tropical zodiac. */
   ayanamsa?: Ayanamsa;
+  /** Adds Chiron, for births from 1800 to 2399. Undefined means not. */
+  includeChiron?: boolean;
+  /** Reads the engine's data files instead of Moshier's formulas. */
+  highPrecision?: boolean;
 };
 
 export type PlacedBody = BodyPosition & {
@@ -100,9 +109,27 @@ export function canCalculateDate(date: LocalDate, timeZone: string): boolean {
   );
 }
 
-/** Fetches the calculation engine. Resolve before calling createChart. */
-export function loadChartEngine(): Promise<void> {
-  return loadEphemeris();
+/**
+ * Fetches the calculation engine, and the data files the settings need:
+ * none, unless Chiron or high precision is asked for. Resolve before
+ * calling createChart.
+ */
+export async function loadChartEngine(
+  settings: SkySettings = {},
+): Promise<void> {
+  await loadEphemeris();
+  await loadEphemerisFiles(toEphemerisOptions(settings));
+}
+
+/**
+ * Whether a chart asked for Chiron but couldn't have it: the asteroid
+ * file covers only births from 1800 to 2399.
+ */
+export function isChironMissing(chart: Chart): boolean {
+  return (
+    chart.details.includeChiron === true &&
+    !chart.bodies.some((placed) => placed.body === Body.Chiron)
+  );
 }
 
 /**
@@ -131,7 +158,7 @@ export function createChartAt(
   ephemeris: Ephemeris = browserEphemeris,
 ): Chart {
   const julianDay = toJulianDay(bornAt);
-  const sky = inZodiac(ephemeris, details.ayanamsa);
+  const sky = readSky(ephemeris, details);
 
   const positions = sky.calculateBodies(julianDay);
   const houses = details.time

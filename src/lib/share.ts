@@ -53,6 +53,11 @@ const ASPECTS_PARAM = "aspects";
 const ORBS_PARAM = "orbs";
 // Written only for the sidereal zodiac: its absence means tropical.
 const AYANAMSA_PARAM = "ayanamsa";
+// Written only when asked for: their absence means neither.
+const CHIRON_PARAM = "chiron";
+const PRECISION_PARAM = "precision";
+const CHIRON_VALUE = "on";
+const HIGH_PRECISION_VALUE = "high";
 const TRANSITS_PARAM = "transits";
 // How a comparison is shown, written only when it isn't the bi-wheel.
 const COMPARISON_PARAM = "comparison";
@@ -94,6 +99,10 @@ export type SharedDetails = SharedPerson & {
   aspectSettings: AspectSettings;
   /** For the sidereal zodiac. Undefined means the tropical zodiac. */
   ayanamsa?: Ayanamsa;
+  /** Only when the link adds Chiron. */
+  includeChiron?: boolean;
+  /** Only when the link asks for high precision. */
+  highPrecision?: boolean;
   /** The second person, when the link is for a comparison. */
   comparedWith?: SharedPerson;
   /** Only when the link shows a comparison other than the bi-wheel. */
@@ -190,6 +199,12 @@ export function buildShareUrl(
   if (details.ayanamsa) {
     params.set(AYANAMSA_PARAM, details.ayanamsa);
   }
+  if (details.includeChiron) {
+    params.set(CHIRON_PARAM, CHIRON_VALUE);
+  }
+  if (details.highPrecision) {
+    params.set(PRECISION_PARAM, HIGH_PRECISION_VALUE);
+  }
   if (comparedWith) {
     writePerson(params, comparedWith, SECOND_PERSON);
   }
@@ -240,6 +255,13 @@ export function parseShareHash(hash: string): SharedDetails | undefined {
 
   const aspectSettings = readAspectSettings(params);
   const ayanamsa = readAyanamsa(params);
+  const includeChiron = readFlag(params, CHIRON_PARAM, CHIRON_VALUE, "Chiron");
+  const highPrecision = readFlag(
+    params,
+    PRECISION_PARAM,
+    HIGH_PRECISION_VALUE,
+    "precision",
+  );
   const comparedWith = readPerson(params, SECOND_PERSON);
   const comparisonStyle = readComparisonStyle(params, comparedWith);
   const transitsAt = readTransitsAt(params);
@@ -269,6 +291,8 @@ export function parseShareHash(hash: string): SharedDetails | undefined {
     houseSystem: house,
     aspectSettings,
     ayanamsa,
+    includeChiron,
+    highPrecision,
     comparedWith,
     comparisonStyle,
     transitsAt,
@@ -415,6 +439,23 @@ function readAspectSettings(params: URLSearchParams): AspectSettings {
   }
 
   return { aspectSet, orbSize };
+}
+
+/** Undefined when the link doesn't turn the setting on. */
+function readFlag(
+  params: URLSearchParams,
+  name: string,
+  onValue: string,
+  label: string,
+): true | undefined {
+  const value = params.get(name);
+  if (value === null) {
+    return undefined;
+  }
+  if (value !== onValue) {
+    throw new Error(`The link's ${label} setting isn't known: "${value}".`);
+  }
+  return true;
 }
 
 /** Undefined for the tropical zodiac. */

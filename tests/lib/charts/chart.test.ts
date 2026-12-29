@@ -16,10 +16,11 @@ import {
   canCalculateMoment,
   createChart,
   createChartAt,
+  isChironMissing,
   usesFallbackHouses,
   type Chart,
 } from "@/lib/charts/chart";
-import { loadEphemeris } from "@/lib/engine/ephemeris";
+import { loadEphemeris, loadEphemerisFiles } from "@/lib/engine/ephemeris";
 
 import { CHART, CHART_WITHOUT_TIME, POLAR_CHART } from "../../fixtures/chart";
 
@@ -293,3 +294,49 @@ const signNames = (chart: Chart, body: Body) =>
   chart.bodies
     .find((placed) => placed.body === body)
     ?.possibleSigns?.map((sign) => sign.name);
+
+describe("createChart with Chiron", () => {
+  const details = {
+    date: { year: 2000, month: 1, day: 1 },
+    time: { hour: 7, minute: 0 },
+    place: TORONTO,
+    houseSystem: HouseSystem.Placidus,
+    includeChiron: true,
+  };
+
+  beforeAll(async () => {
+    await loadEphemeris(WASM_DATA_URL);
+    await loadEphemerisFiles(
+      { includeChiron: true, highPrecision: false },
+      (name) => ({ name, data: readFileSync(`public/ephemeris/${name}`) }),
+    );
+  });
+
+  it("places Chiron in a house and aspects it", () => {
+    const chart = createChart(details);
+    const chiron = chart.bodies.find((placed) => placed.body === Body.Chiron);
+
+    expect(chiron?.house).toBeGreaterThanOrEqual(1);
+    expect(isChironMissing(chart)).toBe(false);
+    expect(
+      createChart({ ...details, includeChiron: false }).bodies.map(
+        (placed) => placed.body,
+      ),
+    ).not.toContain(Body.Chiron);
+    expect(
+      chart.aspects.some(
+        (aspect) =>
+          aspect.first === Body.Chiron || aspect.second === Body.Chiron,
+      ),
+    ).toBe(true);
+  });
+
+  it("says when Chiron couldn't be placed", () => {
+    const chart = createChart({
+      ...details,
+      date: { year: 1750, month: 6, day: 1 },
+    });
+
+    expect(isChironMissing(chart)).toBe(true);
+  });
+});

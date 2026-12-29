@@ -8,7 +8,9 @@ import {
   calculateBody,
   calculateHouses,
   loadEphemeris,
+  loadEphemerisFiles,
 } from "@/lib/engine/ephemeris";
+import { listEphemerisFiles } from "@/lib/engine/ephemeris-codes";
 
 const J2000_JULIAN_DAY = 2_451_545;
 const LONDON = { latitude: 51.5085, longitude: -0.1257 };
@@ -92,5 +94,97 @@ describe("calculateHouses", () => {
     for (const cusp of houses.cusps) {
       expect(cusp % 30).toBeCloseTo(0, 6);
     }
+  });
+});
+
+// The site serves these; under Node they're read from disk.
+const readEphemerisFile = (name: string) => ({
+  name,
+  data: readFileSync(`public/ephemeris/${name}`),
+});
+
+const WITH_CHIRON = { includeChiron: true, highPrecision: false };
+const HIGH_PRECISION = { includeChiron: false, highPrecision: true };
+// 1 January 1700: before the asteroid file starts.
+const BEFORE_FILES_JULIAN_DAY = 2_342_032.5;
+
+describe("listEphemerisFiles", () => {
+  it("needs no files by default", () => {
+    expect(
+      listEphemerisFiles({ includeChiron: false, highPrecision: false }),
+    ).toEqual([]);
+  });
+
+  it("needs the asteroid file for Chiron, the rest for high precision", () => {
+    expect(listEphemerisFiles(WITH_CHIRON)).toEqual(["seas_18.se1"]);
+    expect(listEphemerisFiles(HIGH_PRECISION)).toEqual([
+      "sepl_18.se1",
+      "semo_18.se1",
+    ]);
+  });
+});
+
+describe("Chiron and high precision", () => {
+  beforeAll(() =>
+    loadEphemerisFiles(
+      { includeChiron: true, highPrecision: true },
+      readEphemerisFile,
+    ),
+  );
+
+  it("adds Chiron after Pluto when asked", () => {
+    const bodies = calculateBodies(J2000_JULIAN_DAY, WITH_CHIRON);
+    const order = bodies.map((position) => position.body);
+
+    expect(order.indexOf(Body.Chiron)).toBe(order.indexOf(Body.Pluto) + 1);
+    // Chiron was at about 11° 37′ Sagittarius at J2000.0.
+    expect(
+      bodies.find((position) => position.body === Body.Chiron)?.longitude,
+    ).toBeCloseTo(251.62, 1);
+  });
+
+  it("leaves Chiron out unless asked", () => {
+    expect(
+      calculateBodies(J2000_JULIAN_DAY).map((position) => position.body),
+    ).not.toContain(Body.Chiron);
+  });
+
+  it("leaves Chiron out before the asteroid file starts", () => {
+    expect(
+      calculateBodies(BEFORE_FILES_JULIAN_DAY, WITH_CHIRON).map(
+        (position) => position.body,
+      ),
+    ).not.toContain(Body.Chiron);
+  });
+
+  it("matches calculateBodies for Chiron alone", () => {
+    expect(calculateBody(J2000_JULIAN_DAY, Body.Chiron, WITH_CHIRON)).toEqual(
+      calculateBodies(J2000_JULIAN_DAY, WITH_CHIRON).find(
+        (position) => position.body === Body.Chiron,
+      ),
+    );
+  });
+
+  it("reads the planets from the files at high precision", () => {
+    const standard = calculateBodies(J2000_JULIAN_DAY);
+    const precise = calculateBodies(J2000_JULIAN_DAY, HIGH_PRECISION);
+
+    // The two agree to well under a minute of arc, but aren't identical.
+    precise.forEach((position, index) => {
+      expect(position.longitude).toBeCloseTo(standard[index].longitude, 2);
+    });
+    expect(precise.some((p, i) => p.longitude !== standard[i].longitude)).toBe(
+      true,
+    );
+  });
+
+  it("falls back to the standard formulas outside the files", () => {
+    const standard = calculateBodies(BEFORE_FILES_JULIAN_DAY);
+    const fallback = calculateBodies(BEFORE_FILES_JULIAN_DAY, HIGH_PRECISION);
+
+    fallback.forEach((position, index) => {
+      expect(position.body).toBe(standard[index].body);
+      expect(position.longitude).toBeCloseTo(standard[index].longitude, 4);
+    });
   });
 });

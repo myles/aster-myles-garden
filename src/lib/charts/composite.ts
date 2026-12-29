@@ -13,7 +13,7 @@ import {
   type Ephemeris,
   type HousePositions,
 } from "@/lib/engine/ephemeris";
-import { inZodiac } from "@/lib/engine/sidereal";
+import { readSky } from "@/lib/engine/sky";
 
 const HALF_CIRCLE_DEGREES = 180;
 
@@ -57,11 +57,7 @@ export function createComposite(
   ephemeris: Ephemeris = browserEphemeris,
 ): Composite {
   // Both charts share a zodiac, so either's ayanamsa will do.
-  const houses = castHouses(
-    first,
-    second,
-    inZodiac(ephemeris, first.details.ayanamsa),
-  );
+  const houses = castHouses(first, second, readSky(ephemeris, first.details));
   // Only bodies both charts have: the house points need both birth times.
   const pairs = first.bodies.flatMap((placed) => {
     const other = second.bodies.find((body) => body.body === placed.body);

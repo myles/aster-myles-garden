@@ -2,7 +2,7 @@
 // talks to @swisseph/browser; everything else works with the domain types
 // exported here.
 
-import { SwissEphemeris } from "@swisseph/browser";
+import { SwissEphemeris, type EphemerisFile } from "@swisseph/browser";
 // Resolved by Vite to the hashed asset URL, so dev and build agree.
 import DEFAULT_WASM_URL from "@swisseph/browser/dist/swisseph.wasm?url";
 
@@ -13,6 +13,11 @@ import { HOUSE_COUNT, type HouseSystem } from "@/lib/astrology/houses";
 import {
   calculateEveryBody,
   calculateOneBody,
+  DEFAULT_EPHEMERIS_OPTIONS,
+  type EphemerisOptions,
+  listBodies,
+  listEphemerisFiles,
+  selectFlags,
   SWE_BODIES,
   type SweBody,
   SWE_CALCULATION_FLAGS,
@@ -68,7 +73,16 @@ export type Ephemeris = {
     longitude: number,
     houseSystem: HouseSystem,
   ): HousePositions;
+  /**
+   * The same driver asking the engine for Chiron, or reading its files
+   * for high precision. A driver without it, such as a test's, ignores
+   * the options.
+   */
+  configure?(options: EphemerisOptions): Ephemeris;
 };
+
+/** Where the site serves the engine's data files from. */
+export const EPHEMERIS_FILES_PATH = "/ephemeris/";
 
 const _swe = new SwissEphemeris();
 let _loading: Promise<void> | undefined;
@@ -95,17 +109,64 @@ export function loadEphemeris(wasmUrl = DEFAULT_WASM_URL): Promise<void> {
   return _loading;
 }
 
+const _loadedFiles = new Map<string, Promise<void>>();
+
+/**
+ * Loads the data files a chart's options need, each once: the asteroid
+ * file for Chiron, the planet and Moon files for high precision. Left
+ * alone, the site never fetches them. Pass `resolve` where they can't be
+ * fetched from the site (e.g. tests under Node). Requires loadEphemeris()
+ * to have resolved.
+ */
+export function loadEphemerisFiles(
+  options: EphemerisOptions,
+  resolve: (name: string) => EphemerisFile = (name) => ({
+    name,
+    url: EPHEMERIS_FILES_PATH + name,
+  }),
+): Promise<void> {
+  _assertLoaded();
+
+  const loads = listEphemerisFiles(options).map((name) => {
+    const existing = _loadedFiles.get(name);
+    if (existing) {
+      return existing;
+    }
+
+    const loading = _swe
+      .loadEphemerisFiles([resolve(name)])
+      .catch((error: unknown) => {
+        // Allow a retry after a failed fetch instead of caching it.
+        _loadedFiles.delete(name);
+        throw error;
+      });
+    _loadedFiles.set(name, loading);
+    return loading;
+  });
+
+  return Promise.all(loads).then(() => undefined);
+}
+
 function _assertLoaded(): void {
   if (!_isLoaded) {
     throw new Error("Ephemeris not loaded; await loadEphemeris() first");
   }
 }
 
-/** Geocentric tropical positions for every body, at a Julian day (UT). */
-export function calculateBodies(julianDay: number): BodyPosition[] {
+/**
+ * Geocentric tropical positions for every body, at a Julian day (UT).
+ * Options other than the default need loadEphemerisFiles() first.
+ */
+export function calculateBodies(
+  julianDay: number,
+  options = DEFAULT_EPHEMERIS_OPTIONS,
+): BodyPosition[] {
   _assertLoaded();
 
-  return calculateEveryBody((body) => calculateSweBody(julianDay, body));
+  return calculateEveryBody(
+    (body) => calculateSweBody(julianDay, body, options),
+    listBodies(julianDay, options),
+  );
 }
 
 /**
@@ -115,11 +176,12 @@ export function calculateBodies(julianDay: number): BodyPosition[] {
 export function calculateBody(
   julianDay: number,
   body: EphemerisBody,
+  options = DEFAULT_EPHEMERIS_OPTIONS,
 ): BodyPosition {
   _assertLoaded();
 
   return calculateOneBody(body, (sweBody) =>
-    calculateSweBody(julianDay, sweBody),
+    calculateSweBody(julianDay, sweBody, options),
   );
 }
 
@@ -135,11 +197,15 @@ export function calculateAyanamsa(
   return _swe.getAyanamsaExUt(julianDay, SWE_CALCULATION_FLAGS);
 }
 
-function calculateSweBody(julianDay: number, body: SweBody): BodyPosition {
+function calculateSweBody(
+  julianDay: number,
+  body: SweBody,
+  options: EphemerisOptions,
+): BodyPosition {
   const position = _swe.calculatePosition(
     julianDay,
     SWE_BODIES[body],
-    SWE_CALCULATION_FLAGS,
+    selectFlags(body, options),
   );
 
   return {
@@ -207,10 +273,18 @@ function _castHouses(
   };
 }
 
+/** The WASM driver for a set of options. */
+function createBrowserEphemeris(options: EphemerisOptions): Ephemeris {
+  return {
+    calculateBodies: (julianDay) => calculateBodies(julianDay, options),
+    calculateBody: (julianDay, body) => calculateBody(julianDay, body, options),
+    calculateAyanamsa,
+    calculateHouses,
+    configure: createBrowserEphemeris,
+  };
+}
+
 /** The WASM driver. Requires loadEphemeris() to have resolved. */
-export const browserEphemeris: Ephemeris = {
-  calculateBodies,
-  calculateBody,
-  calculateAyanamsa,
-  calculateHouses,
-};
+export const browserEphemeris: Ephemeris = createBrowserEphemeris(
+  DEFAULT_EPHEMERIS_OPTIONS,
+);

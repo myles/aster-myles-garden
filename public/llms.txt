@@ -42,9 +42,11 @@ GET  /api/v1/places?q=
 | `aspectSet` | No | `major` for conjunctions, sextiles, squares, trines and oppositions, or `all` to add semi-sextiles, semi-squares, sesquiquadrates and quincunxes. Defaults to `major`. |
 | `orbSize` | No | `tight` (three quarters of standard), `standard` or `wide` (a quarter more). Defaults to `standard`. |
 | `ayanamsa` | No | For the sidereal zodiac: `lahiri`, `faganBradley`, `krishnamurti`, `raman`, `yukteshwar` or `trueChitra`. Leave it out for the tropical zodiac. |
+| `includeChiron` | No | `true` to add Chiron, for births from 1800 to 2399. Defaults to `false`. |
+| `highPrecision` | No | `true` to read the planets and Moon from the Swiss Ephemeris data files instead of the Moshier ephemeris, from 1800 to 2399. Defaults to `false`. |
 | `placeName` | No | A name for the place, shown when the share link is opened. |
 
-It returns the birth moment in UTC, each body's longitude, sign, degree within the sign, retrograde status and house, the 12 house cusps with the ascendant and midheaven, the aspects between planets, each with its `rank` (`major` or `minor`), and a `shareUrl` that draws the same chart on the site. A sidereal chart also returns its `ayanamsa` and `ayanamsaDegrees`, how far behind the tropical zodiac it is; every longitude is already moved back by that. Without a `time`, houses and angles are left out, as are the two points found from them, `partOfFortune` and `vertex`, and each body lists the signs it may be in. Inside the polar circles, Placidus and Koch houses can't be calculated, so the houses are cast as Porphyry: `effectiveHouseSystem` names the system actually used, and `houseSystem` the one asked for. Invalid input is answered with HTTP 400 and `{ "error": "..." }`.
+It returns the birth moment in UTC, each body's longitude, sign, degree within the sign, retrograde status and house, the 12 house cusps with the ascendant and midheaven, the aspects between planets, each with its `rank` (`major` or `minor`), and a `shareUrl` that draws the same chart on the site. It echoes `includeChiron` and `highPrecision`. A sidereal chart also returns its `ayanamsa` and `ayanamsaDegrees`, how far behind the tropical zodiac it is; every longitude is already moved back by that. Without a `time`, houses and angles are left out, as are the two points found from them, `partOfFortune` and `vertex`, and each body lists the signs it may be in. Inside the polar circles, Placidus and Koch houses can't be calculated, so the houses are cast as Porphyry: `effectiveHouseSystem` names the system actually used, and `houseSystem` the one asked for. Invalid input is answered with HTTP 400 and `{ "error": "..." }`.
 
 `POST /api/v1/transits` sets the sky at a moment against a natal chart. Its body nests the chart's request whole, as `natal`, with an optional `at`:
 
@@ -94,6 +96,8 @@ That link draws a chart for 15 May 1990 at 2:30 pm in Toronto, Ontario, Canada, 
 | `aspects` | No | `major` or `all` | `all` adds the minor aspects: semi-sextile, semi-square, sesquiquadrate and quincunx. Defaults to `major`. |
 | `orbs` | No | `tight`, `standard` or `wide` | Scales every aspect's orb: tight is three quarters of standard, wide a quarter more. Defaults to `standard`. |
 | `ayanamsa` | No | Ayanamsa | Draws the chart in the sidereal zodiac, by one of `lahiri`, `faganBradley`, `krishnamurti`, `raman`, `yukteshwar` or `trueChitra`. Leave it out for the tropical zodiac, the default. Every position, cusp and angle moves back by the ayanamsa; whole sign houses start on the sidereal sign of the ascendant. Comparisons, transits, progressions and returns follow the chart's zodiac. |
+| `chiron` | No | `on` | Adds Chiron to the chart and everything set against it, for births from 1800 to 2399. |
+| `precision` | No | `high` | Reads positions from the Swiss Ephemeris data files, from 1800 to 2399. |
 
 If a parameter is missing or malformed, or the place isn't in Aster's index, the page shows an error instead of a chart.
 
@@ -182,7 +186,7 @@ https://aster.myles.garden/#date=1990-05-15&time=14:30&lat=43.6833&lon=-79.7667&
 
 - A chart wheel with the ascendant (or 0° Aries, without a birth time) at nine o'clock, zodiac signs coloured by element, house cusps, the four angles (AC, DC, MC, IC) and aspect lines.
 - Under the wheel, the Moon's phase at birth and how much of it was lit, such as "Waxing gibbous, 78% lit".
-- A Positions table: each body's sign, degree, retrograde status and house, plus the Ascendant and Midheaven. Without a birth time, houses and angles are left out. With one, it also shows the Part of Fortune (reversed for a night chart) and the Vertex.
+- A Positions table: each body's sign, degree, retrograde status and house, plus the Ascendant and Midheaven. Without a birth time, houses and angles are left out. With one, it also shows the Part of Fortune (reversed for a night chart) and the Vertex. With the Chiron setting on, Chiron too, for births from 1800 to 2399.
 - An Aspects table: each aspect between two bodies, with its orb. Major aspects by default; minor ones too when chosen, drawn as dashed lines on the wheel.
 - Under the Aspects table, any aspect patterns: grand trines, T-squares, grand crosses, yods, kites and stelliums. Choosing one picks out its planets and lines on the wheel.
 - Each planet's dignity in the Positions table (rulership, exaltation, detriment or fall), and, with a birth time, the chart ruler: the traditional ruler of the rising sign, with the modern one where it differs.

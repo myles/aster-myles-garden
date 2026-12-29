@@ -17,7 +17,7 @@ import {
   type TransitTiming,
 } from "@/lib/charts/transit-timing";
 import { browserEphemeris, type Ephemeris } from "@/lib/engine/ephemeris";
-import { inZodiac } from "@/lib/engine/sidereal";
+import { readSky } from "@/lib/engine/sky";
 import { toJulianDay } from "@/lib/time";
 
 /**
@@ -46,7 +46,7 @@ export function createTransits(
   at: Date,
   ephemeris: Ephemeris = browserEphemeris,
 ): Transits {
-  const sky = inZodiac(ephemeris, natal.details.ayanamsa);
+  const sky = readSky(ephemeris, natal.details);
   const bodies = sky
     .calculateBodies(toJulianDay(at))
     .map((position) =>

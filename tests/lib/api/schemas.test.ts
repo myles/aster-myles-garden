@@ -27,6 +27,8 @@ describe("chartRequestSchemaV1", () => {
       houseSystem: HouseSystem.Placidus,
       aspectSet: AspectSet.Major,
       orbSize: OrbSize.Standard,
+      includeChiron: false,
+      highPrecision: false,
     });
   });
 

@@ -3,7 +3,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { Body, EPHEMERIS_BODIES } from "@/lib/astrology/bodies";
 import { HouseSystem } from "@/lib/astrology/houses";
-import { browserEphemeris, loadEphemeris } from "@/lib/engine/ephemeris";
+import {
+  browserEphemeris,
+  loadEphemeris,
+  loadEphemerisFiles,
+} from "@/lib/engine/ephemeris";
 import { nodeEphemeris } from "@/lib/server/ephemeris";
 
 const J2000_JULIAN_DAY = 2_451_545;
@@ -161,4 +165,33 @@ describe("polar house systems", () => {
       expect(houses.houseSystem).toBe(HouseSystem.Placidus);
     },
   );
+});
+
+describe("nodeEphemeris with Chiron and high precision", () => {
+  const options = { includeChiron: true, highPrecision: true };
+
+  beforeAll(() =>
+    loadEphemerisFiles(options, (name) => ({
+      name,
+      data: readFileSync(`public/ephemeris/${name}`),
+    })),
+  );
+
+  it("matches the WASM driver", () => {
+    const native =
+      nodeEphemeris.configure!(options).calculateBodies(LATER_JULIAN_DAY);
+    const wasm =
+      browserEphemeris.configure!(options).calculateBodies(LATER_JULIAN_DAY);
+
+    expect(native.map((position) => position.body)).toContain(Body.Chiron);
+    expect(native.map((position) => position.body)).toEqual(
+      wasm.map((position) => position.body),
+    );
+    native.forEach((position, index) => {
+      expect(position.longitude).toBeCloseTo(
+        wasm[index].longitude,
+        PARITY_DECIMALS,
+      );
+    });
+  });
 });

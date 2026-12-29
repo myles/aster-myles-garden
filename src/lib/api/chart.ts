@@ -86,6 +86,8 @@ export function toBirthDetails(request: ChartRequestV1): BirthDetails {
       orbSize: request.orbSize,
     },
     ayanamsa: request.ayanamsa,
+    includeChiron: request.includeChiron,
+    highPrecision: request.highPrecision,
   };
 }
 
@@ -199,6 +201,8 @@ export function formatChartForApi(chart: Chart): ChartV1 {
     orbSize: aspectSettings.orbSize,
     ayanamsa: details.ayanamsa,
     ayanamsaDegrees: chart.ayanamsaDegrees,
+    includeChiron: details.includeChiron ?? false,
+    highPrecision: details.highPrecision ?? false,
     bodies: chart.bodies.map((placed) => formatBodyForApi(placed)),
     houses: houses && formatHousesForApi(houses),
     aspects: chart.aspects.map(formatAspectForApi),

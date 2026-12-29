@@ -12,12 +12,17 @@ const PRECACHE_PREFIX = "aster-precache-";
 const PRECACHE_NAME = `${PRECACHE_PREFIX}${CACHE_VERSION}`;
 
 // The place index is large, so it's cached the first time a place is
-// searched for rather than on install. It isn't tied to a release, so
-// its cache isn't versioned; each use refreshes it in the background.
+// searched for rather than on install, and so are the engine's data
+// files, fetched only for Chiron or high precision. They aren't tied to a
+// release, so their cache isn't versioned; each use refreshes it in the
+// background.
 const RUNTIME_NAME = "aster-runtime";
 const RUNTIME_PATHS = new Set([
   "/data/places-top.json",
   "/data/places-all.json",
+  "/ephemeris/seas_18.se1",
+  "/ephemeris/sepl_18.se1",
+  "/ephemeris/semo_18.se1",
 ]);
 
 const API_PREFIX = "/api/";

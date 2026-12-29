@@ -23,6 +23,16 @@ const SWISSEPH_NODE_PACKAGE = "@swisseph/node";
 const SWISSEPH_NODE_VERCEL_PREBUILD =
   "node_modules/@swisseph/node/prebuilds/linux-x64/swisseph.node";
 
+/**
+ * The data files the binding reads for Chiron and high precision. It
+ * finds them at runtime beside itself, so file tracing doesn't see them.
+ */
+const SWISSEPH_NODE_EPHEMERIS_FILES = [
+  "seas_18.se1",
+  "sepl_18.se1",
+  "semo_18.se1",
+].map((name) => `node_modules/@swisseph/node/ephemeris/${name}`);
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
@@ -50,5 +60,10 @@ export default defineConfig({
   },
 
   integrations: [svelte(), serviceWorker(), devPages()],
-  adapter: vercel({ includeFiles: [SWISSEPH_NODE_VERCEL_PREBUILD] }),
+  adapter: vercel({
+    includeFiles: [
+      SWISSEPH_NODE_VERCEL_PREBUILD,
+      ...SWISSEPH_NODE_EPHEMERIS_FILES,
+    ],
+  }),
 });
