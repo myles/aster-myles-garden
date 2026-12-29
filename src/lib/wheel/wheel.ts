@@ -22,6 +22,7 @@ import {
   SIGNS,
 } from "@/lib/astrology/zodiac";
 import { describeBiWheel, describeWheel } from "@/lib/wheel/describe";
+import { GLYPH_PATHS } from "@/lib/wheel/glyphs";
 
 const WHEEL_SIZE_PX = 600;
 const CENTRE_PX = WHEEL_SIZE_PX / 2;
@@ -29,10 +30,12 @@ const CENTRE_PX = WHEEL_SIZE_PX / 2;
 const ZODIAC_OUTER_RADIUS_PX = 290;
 const ZODIAC_INNER_RADIUS_PX = 250;
 const SIGN_GLYPH_RADIUS_PX = 270;
+const SIGN_GLYPH_SIZE_PX = 20;
 const MINOR_TICK_LENGTH_PX = 4;
 const MAJOR_TICK_LENGTH_PX = 8;
 const BODY_POINTER_LENGTH_PX = 10;
 const BODY_GLYPH_RADIUS_PX = 220;
+const BODY_GLYPH_SIZE_PX = 22;
 const BODY_LEADER_GAP_PX = 12;
 const BODY_DEGREE_RADIUS_PX = 194;
 const BODY_RETROGRADE_RADIUS_PX = 176;
@@ -67,6 +70,8 @@ const SPREAD_ITERATIONS = 60;
 const COORDINATE_DECIMALS = 2;
 
 const LETTERED_GLYPH_PATTERN = /^[A-Za-z]+$/;
+/** U+FE0E, which asks for a symbol's text form rather than an emoji. */
+const TEXT_PRESENTATION = "\uFE0E";
 
 const WHEEL_TITLE_ID = "wheel-title";
 const WHEEL_DESCRIPTION_ID = "wheel-description";
@@ -114,7 +119,15 @@ type Layer = (typeof LAYERS)[number];
 
 type Point = { x: number; y: number };
 type Segment = { from: Point; to: Point; className: string };
-type Label = { at: Point; text: string; className: string };
+type Label = {
+  at: Point;
+  text: string;
+  className: string;
+  /** For a symbol drawn as a path: its size, as a font size would be. */
+  symbolSize?: number;
+  /** A tooltip naming a symbol whose group has none. */
+  title?: string;
+};
 type Ring = { radius: number; className: string };
 
 /** Where a chart's bodies sit: inside the zodiac, or outside it. */
@@ -202,10 +215,49 @@ function joinLines(parent: Parent, segments: Segment[]): void {
     .attr("y2", (d) => round(d.to.y));
 }
 
+/**
+ * The outline for a planet's or sign's symbol, or undefined for text the
+ * wheel writes out, such as degrees or the Vertex's "Vx". The text
+ * presentation selector, U+FE0E, makes no difference to a path.
+ */
+export function findSymbolPath(text: string): string | undefined {
+  return GLYPH_PATHS[text.replace(TEXT_PRESENTATION, "")];
+}
+
+/**
+ * Draws each label as text, or, where it's a symbol, as a path: fonts
+ * with astrological symbols vary from device to device, and a canvas
+ * drawing a downloaded PNG may have none.
+ */
 function joinLabels(parent: Parent, labels: Label[]): void {
+  const symbols = labels.flatMap((label) => {
+    const path = findSymbolPath(label.text);
+    return path ? [{ ...label, path }] : [];
+  });
+
+  parent
+    .selectAll<SVGPathElement, (typeof symbols)[number]>("path.wheel-symbol")
+    .data(symbols)
+    .join("path")
+    .attr("class", (d) => `wheel-symbol ${d.className}`)
+    .attr(
+      "transform",
+      (d) =>
+        `translate(${round(d.at.x)} ${round(d.at.y)}) ` +
+        `scale(${d.symbolSize ?? BODY_GLYPH_SIZE_PX})`,
+    )
+    .attr("d", (d) => d.path)
+    .each(function (d) {
+      select(this)
+        .selectAll("title")
+        .data(d.title ? [d.title] : [])
+        .join("title")
+        .text((title) => title);
+    });
+
   parent
     .selectAll("text")
-    .data(labels)
+    .data(labels.filter((label) => !findSymbolPath(label.text)))
     .join("text")
     .attr("class", (d) => d.className)
     .attr("x", (d) => round(d.at.x))
@@ -236,7 +288,7 @@ function drawSigns(parent: Parent, ascendant: number): void {
     .digits(COORDINATE_DECIMALS);
 
   parent
-    .selectAll("path")
+    .selectAll("path.wheel-sign")
     .data(SIGNS.map((_, index) => index * DEGREES_PER_SIGN))
     .join("path")
     .attr(
@@ -254,6 +306,8 @@ function drawSigns(parent: Parent, ascendant: number): void {
         at: project(middle, ascendant, SIGN_GLYPH_RADIUS_PX),
         text: sign.glyph,
         className: `wheel-sign-glyph wheel-sign-glyph--${sign.element}`,
+        symbolSize: SIGN_GLYPH_SIZE_PX,
+        title: sign.name,
       };
     }),
   );
@@ -446,6 +500,7 @@ function measureBody(
     {
       at: project(displayLongitude, ascendant, ring.glyphRadius),
       text: info.glyph,
+      symbolSize: BODY_GLYPH_SIZE_PX,
       // A point with no symbol, such as the Vertex's "Vx", is lettered.
       className: LETTERED_GLYPH_PATTERN.test(info.glyph)
         ? "wheel-body-glyph wheel-body-glyph--lettered"
