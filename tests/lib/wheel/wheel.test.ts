@@ -3,10 +3,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AspectType } from "@/lib/astrology/aspects";
+import { BODY_INFO, Body } from "@/lib/astrology/bodies";
 import { separateDegrees } from "@/lib/astrology/zodiac";
+import { SIGNS } from "@/lib/astrology/zodiac";
 import { compareCharts } from "@/lib/charts/synastry";
 import { describeBiWheel, describeWheel } from "@/lib/wheel/describe";
-import { drawBiWheel, drawWheel, spreadLongitudes } from "@/lib/wheel/wheel";
+import {
+  drawBiWheel,
+  drawWheel,
+  findSymbolPath,
+  spreadLongitudes,
+} from "@/lib/wheel/wheel";
 
 import { CHART, CHART_WITHOUT_TIME } from "../../fixtures/chart";
 
@@ -45,6 +52,14 @@ describe("spreadLongitudes", () => {
 });
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+/** Where a symbol drawn as a path is centred, from its translate(). */
+function findSymbolCentre(symbol: Element | null): { x: number; y: number } {
+  const match = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(
+    symbol?.getAttribute("transform") ?? "",
+  );
+  return { x: Number(match?.[1]), y: Number(match?.[2]) };
+}
 
 type Box = { left: number; right: number; top: number; bottom: number };
 
@@ -98,6 +113,26 @@ function crosses(line: Element, box: Box): boolean {
   return false;
 }
 
+describe("findSymbolPath", () => {
+  it("has an outline for every sign and every body with a symbol", () => {
+    const glyphs = [
+      ...SIGNS.map((sign) => sign.glyph),
+      ...Object.values(BODY_INFO)
+        .map((info) => info.glyph)
+        .filter((glyph) => glyph !== BODY_INFO[Body.Vertex].glyph),
+    ];
+
+    for (const glyph of glyphs) {
+      expect(findSymbolPath(glyph), glyph).toMatch(/^M[-\d.]/);
+    }
+  });
+
+  it("leaves lettering and numbers as text", () => {
+    expect(findSymbolPath(BODY_INFO[Body.Vertex].glyph)).toBeUndefined();
+    expect(findSymbolPath("12°")).toBeUndefined();
+  });
+});
+
 describe("drawWheel", () => {
   let svg: SVGSVGElement;
 
@@ -106,6 +141,27 @@ describe("drawWheel", () => {
   beforeEach(() => {
     svg = document.createElementNS(SVG_NAMESPACE, "svg");
     drawWheel(svg, CHART);
+  });
+
+  it("draws the signs' and bodies' symbols as paths, not text", () => {
+    expect(count("path.wheel-symbol.wheel-sign-glyph")).toBe(12);
+    expect(count("path.wheel-symbol.wheel-body-glyph")).toBe(2);
+    expect(count("text.wheel-sign-glyph, text.wheel-body-glyph")).toBe(0);
+  });
+
+  it("names each sign's symbol, for a tooltip", () => {
+    const titles = [...svg.querySelectorAll("path.wheel-sign-glyph title")];
+
+    expect(titles.map((title) => title.textContent)).toEqual(
+      SIGNS.map((sign) => sign.name),
+    );
+  });
+
+  it("redraws without piling up symbols", () => {
+    drawWheel(svg, CHART);
+
+    expect(count("path.wheel-sign")).toBe(12);
+    expect(count("path.wheel-symbol")).toBe(14);
   });
 
   it("produces a labelled SVG", () => {
@@ -281,10 +337,10 @@ describe("drawWheel without a birth time", () => {
   });
 
   it("puts 0° Aries at nine o'clock", () => {
-    const aries = svg.querySelector(".wheel-sign-glyph");
+    const aries = findSymbolCentre(svg.querySelector(".wheel-sign-glyph"));
     // Aries' glyph sits mid-sign, 15° below the left of the wheel.
-    expect(Number(aries?.getAttribute("x"))).toBeLessThan(60);
-    expect(Number(aries?.getAttribute("y"))).toBeGreaterThan(300);
+    expect(aries.x).toBeLessThan(60);
+    expect(aries.y).toBeGreaterThan(300);
   });
 
   it("clears houses left by a chart with a time", () => {
@@ -346,9 +402,11 @@ describe("drawBiWheel", () => {
   });
 
   it("draws their bodies outside the zodiac", () => {
-    const glyph = svg.querySelector(".wheel-body--outer .wheel-body-glyph");
-    const x = Number(glyph?.getAttribute("x")) - 300;
-    const y = Number(glyph?.getAttribute("y")) - 300;
+    const glyph = findSymbolCentre(
+      svg.querySelector(".wheel-body--outer .wheel-body-glyph"),
+    );
+    const x = glyph.x - 300;
+    const y = glyph.y - 300;
 
     expect(Math.hypot(x, y)).toBeCloseTo(322, 0);
   });
