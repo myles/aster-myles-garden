@@ -1,21 +1,43 @@
 <!-- Download buttons for what's on screen: a chart, a comparison or
      transits. The wheel saves as an image, light or dark, the tables as
-     CSV. -->
+     CSV. Transits also save the moments they're exact as a calendar. -->
 <script lang="ts">
   import Select from "@/components/ui/Select.svelte";
   import {
     ExportFormat,
     exportTables,
+    exportTransitCalendar,
     exportWheel,
     findPageTheme,
     WHEEL_THEME_NAMES,
     WheelTheme,
+    SubjectKind,
     type ExportSubject,
   } from "@/lib/downloads/export";
+  import { findCalendarEvents } from "@/lib/downloads/ics";
   import { describeError } from "@/lib/format";
 
-  let { subject, wheel }: { subject: ExportSubject; wheel?: SVGSVGElement } =
-    $props();
+  let {
+    subject,
+    wheel,
+    timeZone,
+  }: {
+    subject: ExportSubject;
+    wheel?: SVGSVGElement;
+    /** The visitor's, which transits' calendar days follow. */
+    timeZone?: string;
+  } = $props();
+
+  // Only transits have moments to put in a calendar.
+  const calendar = $derived(
+    subject.kind === SubjectKind.Transits && timeZone
+      ? {
+          transits: subject.transits,
+          timeZone,
+          hasEvents: findCalendarEvents(subject.transits, timeZone).length > 0,
+        }
+      : undefined,
+  );
 
   // Starts on the page's theme, so a download matches what's on screen
   // unless the other is chosen.
@@ -125,7 +147,45 @@
         </button>
       </div>
     </div>
+
+    {#if calendar}
+      <div class="flex items-center gap-2">
+        <span id="download-calendar" class="text-ink-muted text-sm">
+          Exact dates
+        </span>
+        <div
+          role="group"
+          aria-labelledby="download-calendar"
+          class="border-rule inline-flex overflow-hidden rounded-md border"
+        >
+          <button
+            type="button"
+            class={buttonClass}
+            aria-label="Download exact transits as a calendar file"
+            disabled={isExporting || !calendar.hasEvents}
+            onclick={() =>
+              download(() =>
+                exportTransitCalendar(calendar.transits, calendar.timeZone),
+              )}
+          >
+            {@render downloadIcon()} ICS
+          </button>
+        </div>
+      </div>
+    {/if}
   </div>
+
+  {#if calendar && !calendar.hasEvents}
+    <p class="ui-hint mt-3">
+      None of these transits is exact on this pass, so there's nothing to add to
+      a calendar.
+    </p>
+  {:else if calendar}
+    <p class="ui-hint mt-3">
+      The calendar file has a day-long event for each exact transit, with no
+      birth details in it.
+    </p>
+  {/if}
 
   <p
     role="alert"

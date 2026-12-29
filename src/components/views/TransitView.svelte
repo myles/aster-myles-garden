@@ -108,6 +108,7 @@
     <ChartDownloads
       subject={{ kind: SubjectKind.Transits, transits }}
       {wheel}
+      {timeZone}
     />
   </div>
 </div>

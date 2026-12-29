@@ -355,6 +355,34 @@ test("dates each transit's exact moment and time in orb", async ({ page }) => {
   }
 });
 
+test("downloads exact transits as a calendar file", async ({
+  page,
+}, testInfo) => {
+  await drawChart(page);
+  await page.getByRole("button", { name: "See transits" }).click();
+
+  const form = page.getByRole("form", { name: "Transit moment" });
+  await form.getByLabel("Date").fill("2030-06-15");
+  await form.getByLabel("Time").fill("12:00");
+  await form.getByRole("button", { name: "Show transits" }).click();
+
+  const pending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download exact transits as a calendar file" })
+    .click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe(
+    "aster-transits-2030-06-15-1200-utc.ics",
+  );
+
+  const path = testInfo.outputPath("transits.ics");
+  await download.saveAs(path);
+  const calendar = await readFile(path, "utf8");
+  expect(calendar).toMatch(/^BEGIN:VCALENDAR\r\n/);
+  expect(calendar).toMatch(/SUMMARY:\w+ \w+ natal /);
+  expect(calendar).not.toContain("London");
+});
+
 test("redraws the chart in the sidereal zodiac", async ({ page }) => {
   await drawChart(page);
   const positions = page
