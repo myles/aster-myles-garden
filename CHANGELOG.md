@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.8.0](https://github.com/myles/aster-myles-garden/compare/v0.7.1...v0.8.0) (2026-12-29)
+
+
+### Features
+
+* add Chiron, with optional high-precision ephemeris files ([#68](https://github.com/myles/aster-myles-garden/issues/68)) ([165dca7](https://github.com/myles/aster-myles-garden/commit/165dca716cddb449b71069516a5262c60adda804))
+* add Davison relationship charts ([#70](https://github.com/myles/aster-myles-garden/issues/70)) ([8e42b7a](https://github.com/myles/aster-myles-garden/commit/8e42b7af2fc6108287f3eb340289fdb64917074a))
+* add solar arc directions ([#69](https://github.com/myles/aster-myles-garden/issues/69)) ([58e8681](https://github.com/myles/aster-myles-garden/commit/58e8681719372661600e9bfef6ee74b494c7e6ca))
+* add the Part of Fortune and the Vertex ([#67](https://github.com/myles/aster-myles-garden/issues/67)) ([53f4fa4](https://github.com/myles/aster-myles-garden/commit/53f4fa4a33c4b630d57140bbd35faa630ae830d7))
+* download exact transits as a calendar file ([#71](https://github.com/myles/aster-myles-garden/issues/71)) ([dd9800a](https://github.com/myles/aster-myles-garden/commit/dd9800a72ea31141f61440cc0dafb672d1aa6717))
+* draw planet and sign glyphs as an svg icon set ([#72](https://github.com/myles/aster-myles-garden/issues/72)) ([eb6f557](https://github.com/myles/aster-myles-garden/commit/eb6f5577475bd9ba2ebe068f1e55ebcd9ebc8d4f))
+* find aspect patterns in a chart ([#66](https://github.com/myles/aster-myles-garden/issues/66)) ([1c30b39](https://github.com/myles/aster-myles-garden/commit/1c30b39e8e839a934d987840ca4a24a673ff7a1b))
+* move icons to font awesome free ([#73](https://github.com/myles/aster-myles-garden/issues/73)) ([6a78685](https://github.com/myles/aster-myles-garden/commit/6a786850607e38a77b1c7676e87e7093f252e441))
+* show dignities and the chart ruler ([#65](https://github.com/myles/aster-myles-garden/issues/65)) ([460580a](https://github.com/myles/aster-myles-garden/commit/460580a0b1750489d9ef8e99bd79e0e673182e84))
+* show element and modality balance ([#64](https://github.com/myles/aster-myles-garden/issues/64)) ([5ada21f](https://github.com/myles/aster-myles-garden/commit/5ada21ff938f8ec8579a68b7ecad19ac13ecf220))
+* show the Moon phase at birth ([#63](https://github.com/myles/aster-myles-garden/issues/63)) ([fcafdea](https://github.com/myles/aster-myles-garden/commit/fcafdeaf6ae3fef2f7c1292718aa26bea4b86862))
+
 ## [0.7.1](https://github.com/myles/aster-myles-garden/compare/v0.7.0...v0.7.1) (2026-12-12)
 
 
