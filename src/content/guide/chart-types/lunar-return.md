@@ -1,6 +1,6 @@
 ---
 title: Lunar return
-order: 7
+order: 8
 ---
 
 A chart for the month ahead, cast for the moment the Moon returns to where it was at your birth. That happens about every 27 days.

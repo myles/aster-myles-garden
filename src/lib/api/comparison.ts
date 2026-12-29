@@ -1,5 +1,6 @@
-// POST /api/v1/synastry and /api/v1/composite: two people's birth details
-// in, their charts compared, or merged into one, out. Both charts use the
+// POST /api/v1/synastry, /api/v1/composite and /api/v1/davison: two
+// people's birth details in, their charts compared, or merged into one,
+// out. Both charts use the
 // first's settings, as the page's comparison does.
 
 import type { HouseOverlay } from "@/lib/astrology/houses";
@@ -7,6 +8,7 @@ import type { Chart } from "@/lib/charts/chart";
 
 import { SITE_URL } from "@/consts";
 import { createComposite, type Composite } from "@/lib/charts/composite";
+import { createDavison, type Davison } from "@/lib/charts/davison";
 import {
   compareCharts,
   ComparisonStyle,
@@ -23,14 +25,16 @@ import {
   formatChartForApi,
   formatHousesForApi,
 } from "./chart";
-import { COMPOSITE_PATH, SYNASTRY_PATH } from "./paths";
+import { COMPOSITE_PATH, DAVISON_PATH, SYNASTRY_PATH } from "./paths";
 import { handleJsonPost } from "./request";
 import {
   comparisonRequestSchemaV1,
   compositeSchemaV1,
+  davisonSchemaV1,
   synastrySchemaV1,
   type ComparisonRequestV1,
   type CompositeV1,
+  type DavisonV1,
   type SynastryV1,
 } from "./schemas";
 
@@ -77,6 +81,22 @@ export function formatCompositeForApi(composite: Composite): CompositeV1 {
   });
 }
 
+export function formatDavisonForApi(davison: Davison): DavisonV1 {
+  const { first, second, chart } = davison;
+
+  return davisonSchemaV1.parse({
+    first: formatChartForApi(first),
+    second: formatChartForApi(second),
+    chart: formatChartForApi(chart),
+    latitude: chart.details.place.latitude,
+    longitude: chart.details.place.longitude,
+    shareUrl: buildShareUrl(first.details, SITE_URL, {
+      comparedWith: second.details,
+      comparisonStyle: ComparisonStyle.Davison,
+    }),
+  });
+}
+
 export function handleSynastryRequest(request: Request): Promise<Response> {
   return handleJsonPost(
     request,
@@ -96,6 +116,18 @@ export function handleCompositeRequest(request: Request): Promise<Response> {
       return formatCompositeForApi(
         createComposite(first, second, nodeEphemeris),
       );
+    },
+  );
+}
+
+export function handleDavisonRequest(request: Request): Promise<Response> {
+  return handleJsonPost(
+    request,
+    comparisonRequestSchemaV1,
+    DAVISON_PATH,
+    (input) => {
+      const [first, second] = createBothCharts(input);
+      return formatDavisonForApi(createDavison(first, second, nodeEphemeris));
     },
   );
 }

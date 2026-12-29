@@ -1,6 +1,6 @@
 ---
 title: Transits
-order: 3
+order: 4
 ---
 
 Where the planets are at another moment, now by default, set around your birth chart.

@@ -250,6 +250,29 @@ test("draws the composite of two charts", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test("draws the Davison chart of two charts", async ({ page }) => {
+  await compareCharts(page);
+  await page.getByRole("radio", { name: "Davison" }).check();
+
+  await expect(
+    page.getByRole("img", { name: "Davison chart wheel" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Davison positions" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/halfway between your birthplaces: .* UTC/),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+
+  // The "?" beside the choice, in their form, says how the two differ.
+  await page
+    .getByRole("form", { name: "Their birth details" })
+    .getByRole("button", { name: "About Davison chart" })
+    .click();
+  await expect(page.getByText(/How it differs from a composite/)).toBeVisible();
+});
+
 test("finds a solar return and casts it elsewhere", async ({ page }) => {
   await drawChart(page);
   await page.getByRole("button", { name: "See solar return" }).click();

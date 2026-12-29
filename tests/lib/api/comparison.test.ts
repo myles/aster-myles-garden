@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   handleCompositeRequest,
+  handleDavisonRequest,
   handleSynastryRequest,
 } from "@/lib/api/comparison";
-import { COMPOSITE_PATH, SYNASTRY_PATH } from "@/lib/api/paths";
-import { type CompositeV1, type SynastryV1 } from "@/lib/api/schemas";
+import { COMPOSITE_PATH, DAVISON_PATH, SYNASTRY_PATH } from "@/lib/api/paths";
+import {
+  type CompositeV1,
+  type DavisonV1,
+  type SynastryV1,
+} from "@/lib/api/schemas";
 import { AspectSet } from "@/lib/astrology/aspects";
 import { Ayanamsa } from "@/lib/astrology/ayanamsa";
 import { HouseSystem } from "@/lib/astrology/houses";
@@ -29,6 +34,9 @@ const postSynastry = (body: unknown) =>
 
 const postComposite = (body: unknown) =>
   postJson<CompositeV1>(handleCompositeRequest, COMPOSITE_PATH, body);
+
+const postDavison = (body: unknown) =>
+  postJson<DavisonV1>(handleDavisonRequest, DAVISON_PATH, body);
 
 describe("handleSynastryRequest", () => {
   it("compares two charts, both ways", async () => {
@@ -126,6 +134,53 @@ describe("handleCompositeRequest", () => {
 
     expect(parseShareHash(new URL(data.shareUrl).hash)?.comparisonStyle).toBe(
       ComparisonStyle.Composite,
+    );
+  });
+});
+
+describe("handleDavisonRequest", () => {
+  it("casts one chart for the midpoint in time and place", async () => {
+    const { status, data } = await postDavison(BOTH);
+
+    expect(status).toBe(200);
+    // Halfway between 15 May 1990, 18:30 UTC and 3 Sept 1992, 13:15 UTC.
+    expect(data.chart.bornAt).toBe("1991-07-10T15:52:30.000Z");
+    expect(data.chart.julianDay).toBeCloseTo(
+      (data.first.julianDay + data.second.julianDay) / 2,
+      6,
+    );
+    // Places are read to four decimals.
+    expect(data.latitude).toBeCloseTo(
+      (NATAL.latitude + SECOND.latitude) / 2,
+      4,
+    );
+    expect(data.longitude).toBeCloseTo(
+      (NATAL.longitude + SECOND.longitude) / 2,
+      4,
+    );
+    // A real sky, so its planets move, and it has houses of its own.
+    expect(data.chart.bodies.some((body) => body.speed !== 0)).toBe(true);
+    expect(data.chart.houses?.cusps).toHaveLength(12);
+    expect(data.chart.isTimeKnown).toBe(true);
+  });
+
+  it("has no houses when a birth time is missing", async () => {
+    const { time: _time, ...withoutTime } = SECOND;
+    const { status, data } = await postDavison({
+      first: NATAL,
+      second: withoutTime,
+    });
+
+    expect(status).toBe(200);
+    expect(data.chart.houses).toBeUndefined();
+    expect(data.chart.isTimeKnown).toBe(false);
+  });
+
+  it("links to the Davison chart", async () => {
+    const { data } = await postDavison(BOTH);
+
+    expect(parseShareHash(new URL(data.shareUrl).hash)?.comparisonStyle).toBe(
+      ComparisonStyle.Davison,
     );
   });
 });

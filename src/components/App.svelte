@@ -63,6 +63,7 @@
   import { createLunarReturn } from "@/lib/charts/lunar-return";
   import { ReturnStyle } from "@/lib/charts/returns";
   import { createComposite } from "@/lib/charts/composite";
+  import { createDavison } from "@/lib/charts/davison";
   import { compareCharts, ComparisonStyle } from "@/lib/charts/synastry";
   import {
     formatDateValue,
@@ -183,7 +184,25 @@
     }
   });
   const composite = $derived(compositeResult?.composite);
-  const compareAlert = $derived(compareError || compositeResult?.failure || "");
+
+  // A Davison is a chart of its own, which can throw as any chart can.
+  const davisonResult = $derived.by(() => {
+    if (!synastry || comparisonStyle !== ComparisonStyle.Davison) {
+      return undefined;
+    }
+
+    try {
+      return { davison: createDavison(synastry.first, synastry.second) };
+    } catch (cause) {
+      return {
+        failure: `Couldn't draw the Davison chart: ${describeError(cause)}`,
+      };
+    }
+  });
+  const davison = $derived(davisonResult?.davison);
+  const compareAlert = $derived(
+    compareError || compositeResult?.failure || davisonResult?.failure || "",
+  );
 
   // Finding a return can throw, e.g. for a year the engine can't reach.
   // Caught here, it's reported in the return form, as transits are.
@@ -1045,6 +1064,7 @@
     <ChartResult
       {chart}
       {composite}
+      {davison}
       {synastry}
       {transits}
       {progressions}

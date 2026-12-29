@@ -213,7 +213,11 @@ export function buildShareUrl(
   if (comparedWith) {
     writePerson(params, comparedWith, SECOND_PERSON);
   }
-  if (comparedWith && comparisonStyle === ComparisonStyle.Composite) {
+  if (
+    comparedWith &&
+    comparisonStyle &&
+    comparisonStyle !== ComparisonStyle.BiWheel
+  ) {
     params.set(COMPARISON_PARAM, comparisonStyle);
   }
   if (solarReturn) {

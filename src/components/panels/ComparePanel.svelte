@@ -1,6 +1,9 @@
 <!-- Someone else's birth details, to compare with your chart as a
-     bi-wheel or a composite. Their chart uses your settings. -->
+     bi-wheel, a composite or a Davison chart. Their chart uses your
+     settings. -->
 <script lang="ts">
+  import HelpToggle from "@/components/guide/HelpToggle.svelte";
+  import { GuideTopic } from "@/components/guide/topics";
   import BirthFields from "@/components/birth-form/BirthFields.svelte";
   import type { BirthForm } from "@/components/birth-form/birth-form";
   import SaveChartRow from "@/components/saved-charts/SaveChartRow.svelte";
@@ -73,7 +76,8 @@
 
   <fieldset class="ui-field">
     <legend class="ui-label">Show</legend>
-    <div class="flex gap-4">
+    <!-- The "?" beside Davison says how it differs from a composite. -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       {#each styles as option (option)}
         <label class="flex items-center gap-2 text-sm">
           <input
@@ -85,6 +89,7 @@
           {COMPARISON_STYLE_NAMES[option]}
         </label>
       {/each}
+      <HelpToggle topic={GuideTopic.Davison} />
     </div>
   </fieldset>
 

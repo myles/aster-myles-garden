@@ -12,6 +12,7 @@ import { HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR, HTTP_OK } from "./http";
 import {
   CHART_PATH,
   COMPOSITE_PATH,
+  DAVISON_PATH,
   LUNAR_RETURN_PATH,
   PLACES_PATH,
   PROGRESSIONS_PATH,
@@ -25,6 +26,7 @@ import {
   chartSchemaV1,
   comparisonRequestSchemaV1,
   compositeSchemaV1,
+  davisonSchemaV1,
   errorSchemaV1,
   lunarReturnRequestSchemaV1,
   lunarReturnSchemaV1,
@@ -241,6 +243,19 @@ const DOCUMENT: ZodOpenApiObject = {
       request: comparisonRequestSchemaV1,
       response: compositeSchemaV1,
       what: "The composite",
+      badRequest: "either birth date is outside the supported range.",
+    }),
+    [DAVISON_PATH]: buildCalculation({
+      operationId: "createDavison",
+      summary: "Calculate a Davison chart",
+      description:
+        "One chart for two people, cast like a natal chart for the " +
+        "moment halfway between their births, at the point halfway " +
+        "between their birthplaces. Unlike a composite, it's a real sky, " +
+        "so its bodies keep their speeds.",
+      request: comparisonRequestSchemaV1,
+      response: davisonSchemaV1,
+      what: "The Davison chart",
       badRequest: "either birth date is outside the supported range.",
     }),
     [PLACES_PATH]: {

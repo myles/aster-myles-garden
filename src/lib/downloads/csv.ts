@@ -4,6 +4,7 @@
 import type { HouseOverlay } from "@/lib/astrology/houses";
 import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
+import type { Davison } from "@/lib/charts/davison";
 import type { Progressions } from "@/lib/charts/progressions";
 import type { SolarArc } from "@/lib/charts/solar-arc";
 import type { TimedAspect, Transits } from "@/lib/charts/transits";
@@ -87,6 +88,21 @@ export function buildCompositeCsv(composite: Composite): string {
       rows: buildAspectRows(
         composite.aspects,
         composite.first.details.aspectSettings,
+      ),
+    },
+  ]);
+}
+
+/** A Davison chart: its Positions and Aspects tables, as for one chart. */
+export function buildDavisonCsv(davison: Davison): string {
+  return layOutSideBySide([
+    buildPositionsTable("Davison positions", davison.chart),
+    {
+      title: "Aspects",
+      headings: ASPECT_HEADINGS,
+      rows: buildAspectRows(
+        davison.chart.aspects,
+        davison.chart.details.aspectSettings,
       ),
     },
   ]);

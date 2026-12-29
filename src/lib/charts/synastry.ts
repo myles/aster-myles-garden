@@ -12,11 +12,14 @@ export enum ComparisonStyle {
   BiWheel = "biWheel",
   /** One chart made from the midpoints of the two. */
   Composite = "composite",
+  /** One chart cast for the midpoint in time and place of the two. */
+  Davison = "davison",
 }
 
 export const COMPARISON_STYLE_NAMES: Record<ComparisonStyle, string> = {
   [ComparisonStyle.BiWheel]: "Bi-wheel",
   [ComparisonStyle.Composite]: "Composite",
+  [ComparisonStyle.Davison]: "Davison",
 };
 
 export function isComparisonStyle(value: string): value is ComparisonStyle {
