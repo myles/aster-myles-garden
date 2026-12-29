@@ -181,6 +181,7 @@ https://aster.myles.garden/#date=1990-05-15&time=14:30&lat=43.6833&lon=-79.7667&
 ## What the chart shows
 
 - A chart wheel with the ascendant (or 0° Aries, without a birth time) at nine o'clock, zodiac signs coloured by element, house cusps, the four angles (AC, DC, MC, IC) and aspect lines.
+- Under the wheel, the Moon's phase at birth and how much of it was lit, such as "Waxing gibbous, 78% lit".
 - A Positions table: each body's sign, degree, retrograde status and house, plus the Ascendant and Midheaven. Without a birth time, houses and angles are left out.
 - An Aspects table: each aspect between two bodies, with its orb. Major aspects by default; minor ones too when chosen, drawn as dashed lines on the wheel.
 - Downloads of the wheel as SVG or PNG and of both tables as CSV, and a Copy link button that produces a link in the format above.
