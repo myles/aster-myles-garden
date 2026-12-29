@@ -10,7 +10,7 @@ import {
 import { Ayanamsa } from "@/lib/astrology/ayanamsa";
 import { Body } from "@/lib/astrology/bodies";
 import { HOUSE_COUNT, HouseSystem } from "@/lib/astrology/houses";
-import { getSign } from "@/lib/astrology/zodiac";
+import { getSign, normalizeDegrees } from "@/lib/astrology/zodiac";
 import {
   canCalculateDate,
   canCalculateMoment,
@@ -52,6 +52,22 @@ describe("createChart", () => {
       place: TORONTO,
       houseSystem: HouseSystem.Placidus,
     });
+  });
+
+  it("adds the Part of Fortune and the Vertex", () => {
+    const find = (body: Body) =>
+      chart.bodies.find((placed) => placed.body === body)!;
+    const sun = find(Body.Sun);
+    const moon = find(Body.Moon);
+    const houses = chart.houses!;
+
+    // 07:00 in Toronto on 1 January: before sunrise, so a night chart.
+    expect(find(Body.PartOfFortune).longitude).toBeCloseTo(
+      normalizeDegrees(houses.ascendant + sun.longitude - moon.longitude),
+      9,
+    );
+    expect(find(Body.Vertex).longitude).toBe(houses.vertex);
+    expect(find(Body.Vertex).house).toBeGreaterThanOrEqual(1);
   });
 
   it("finds only major aspects by default", () => {
@@ -181,6 +197,13 @@ describe("createChart without a birth time", () => {
 
   it("calculates for local noon", () => {
     expect(quiet.bornAt.toISOString()).toBe("2000-01-01T17:00:00.000Z");
+  });
+
+  it("leaves out the points found from the houses", () => {
+    const bodies = quiet.bodies.map((placed) => placed.body);
+
+    expect(bodies).not.toContain(Body.PartOfFortune);
+    expect(bodies).not.toContain(Body.Vertex);
   });
 
   it("leaves out houses, which need a birth time", () => {

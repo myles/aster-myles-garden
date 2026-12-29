@@ -10,6 +10,7 @@ import {
   type Aspect,
   type AspectSettings,
 } from "@/lib/astrology/aspects";
+import { findHousePoints } from "@/lib/astrology/house-points";
 import { findHouse, type HouseSystem } from "@/lib/astrology/houses";
 import { getSign, type Sign } from "@/lib/astrology/zodiac";
 import {
@@ -145,7 +146,12 @@ export function createChartAt(
     ? undefined
     : findPossibleSigns(details, sky);
 
-  const bodies = positions.map((position) => ({
+  // Only a chart with houses has the points worked out from them.
+  const placed = houses
+    ? [...positions, ...findHousePoints(positions, houses)]
+    : positions;
+
+  const bodies = placed.map((position) => ({
     ...position,
     house: houses && findHouse(position.longitude, houses.cusps),
     isRetrograde: position.speed < 0,

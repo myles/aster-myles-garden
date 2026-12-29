@@ -12,7 +12,11 @@ import {
 import type { BodyPosition } from "@/lib/engine/ephemeris";
 
 import { Ayanamsa } from "@/lib/astrology/ayanamsa";
-import { Body, BODIES } from "@/lib/astrology/bodies";
+import {
+  Body,
+  EPHEMERIS_BODIES,
+  type EphemerisBody,
+} from "@/lib/astrology/bodies";
 import { HouseSystem } from "@/lib/astrology/houses";
 import { normalizeDegrees } from "@/lib/astrology/zodiac";
 
@@ -41,7 +45,7 @@ export const SWE_POLAR_LIMITED_SYSTEMS: ReadonlySet<HouseSystem> = new Set([
 export const SWE_POLAR_FALLBACK_SYSTEM = HouseSystem.Porphyry;
 
 /** Bodies the engine is asked for; the rest are derived from them. */
-export type SweBody = Exclude<Body, Body.SouthNode>;
+export type SweBody = Exclude<EphemerisBody, Body.SouthNode>;
 
 export const SWE_BODIES: Record<SweBody, Planet | LunarPoint> = {
   [Body.Sun]: Planet.Sun,
@@ -64,7 +68,7 @@ export const SWE_BODIES: Record<SweBody, Planet | LunarPoint> = {
  * The South Node is found from the North Node, as calculateEveryBody does.
  */
 export function calculateOneBody(
-  body: Body,
+  body: EphemerisBody,
   calculateBody: (body: SweBody) => BodyPosition,
 ): BodyPosition {
   if (body !== Body.SouthNode) {
@@ -84,7 +88,7 @@ export function calculateEveryBody(
 ): BodyPosition[] {
   const northNode = calculateBody(Body.NorthNode);
 
-  return BODIES.map((body) => {
+  return EPHEMERIS_BODIES.map((body) => {
     if (body === Body.NorthNode) {
       return northNode;
     }

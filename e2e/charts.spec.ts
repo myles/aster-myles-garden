@@ -269,7 +269,9 @@ test("finds a lunar return and sets it against the natal chart", async ({
   const wheel = page.getByRole("img", {
     name: "Lunar return comparison wheel",
   });
-  await expect(wheel.locator(".wheel-body--outer")).toHaveCount(13);
+  // A return is cast for a moment, so it has the Part of Fortune and the
+  // Vertex as well as the 13 bodies.
+  await expect(wheel.locator(".wheel-body--outer")).toHaveCount(15);
 });
 
 test("dates each transit's exact moment and time in orb", async ({ page }) => {
@@ -432,7 +434,8 @@ for (const format of ["SVG", "PNG"]) {
       name: "Solar return comparison wheel",
     });
     await expect(wheel).toHaveAttribute("viewBox", "-90 -90 780 780");
-    await expect(wheel.locator(".wheel-body--outer")).toHaveCount(13);
+    // With the Part of Fortune and the Vertex, as the return has a time.
+    await expect(wheel.locator(".wheel-body--outer")).toHaveCount(15);
     await expect(
       page.getByRole("columnheader", {
         name: "Natal house",

@@ -7,7 +7,7 @@ import type { Aspect } from "@/lib/astrology/aspects";
 import type { Ephemeris } from "@/lib/engine/ephemeris";
 
 import { ASPECT_INFO } from "@/lib/astrology/aspects";
-import { Body } from "@/lib/astrology/bodies";
+import { Body, type EphemerisBody } from "@/lib/astrology/bodies";
 import { toSignedDegrees } from "@/lib/charts/returns";
 import {
   SWE_MAX_JULIAN_DAY,
@@ -36,7 +36,7 @@ const SEARCH_DAYS = TRANSIT_SEARCH_YEARS * 365.25;
  * step is never longer than the body needs to reach an event, so none is
  * stepped over.
  */
-const MAX_SPEED_DEGREES_PER_DAY: Record<Body, number> = {
+const MAX_SPEED_DEGREES_PER_DAY: Record<EphemerisBody, number> = {
   [Body.Sun]: 1.1,
   [Body.Moon]: 16,
   [Body.Mercury]: 2.5,
@@ -73,7 +73,8 @@ export function findTransitTiming(
   orbLimit: number,
   ephemeris: Ephemeris,
 ): TransitTiming {
-  const body = aspect.second;
+  // Aspects are only ever between planets, which the ephemeris gives.
+  const body = aspect.second as EphemerisBody;
   const maxSpeed = MAX_SPEED_DEGREES_PER_DAY[body];
   const angle = ASPECT_INFO[aspect.type].angleDegrees;
   const startJulianDay = toJulianDay(at);

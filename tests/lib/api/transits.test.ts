@@ -4,7 +4,7 @@ import { CACHE_NO_STORE } from "@/lib/api/http";
 import { transitsRequestSchemaV1, type TransitsV1 } from "@/lib/api/schemas";
 import { handleTransitsRequest, readTransitMoment } from "@/lib/api/transits";
 import { Ayanamsa } from "@/lib/astrology/ayanamsa";
-import { Body } from "@/lib/astrology/bodies";
+import { Body, EPHEMERIS_BODIES } from "@/lib/astrology/bodies";
 import * as transitService from "@/lib/charts/transits";
 import { parseShareHash } from "@/lib/share";
 
@@ -75,7 +75,8 @@ describe("handleTransitsRequest", () => {
     expect(transits.at).toBe(AT);
     expect(transits.maxOrbDegrees).toBe(2);
     expect(transits.natal.bornAt).toBe("1990-05-15T18:30:00.000Z");
-    expect(transits.bodies).toHaveLength(transits.natal.bodies.length);
+    // The sky at a moment has no houses, so no house points.
+    expect(transits.bodies).toHaveLength(EPHEMERIS_BODIES.length);
     expect(transits.bodies.every((body) => body.house !== undefined)).toBe(
       true,
     );

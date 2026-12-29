@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { Body } from "@/lib/astrology/bodies";
+import { Body, EPHEMERIS_BODIES } from "@/lib/astrology/bodies";
 import { HouseSystem } from "@/lib/astrology/houses";
 import {
   calculateBodies,
@@ -23,7 +23,7 @@ beforeAll(() => loadEphemeris(WASM_DATA_URL));
 describe("calculateBodies", () => {
   it("returns every body", () => {
     const bodies = calculateBodies(J2000_JULIAN_DAY).map((b) => b.body);
-    expect(bodies).toEqual(Object.values(Body));
+    expect(bodies).toEqual(EPHEMERIS_BODIES);
   });
 
   it("places the Sun at J2000.0", () => {
@@ -58,7 +58,7 @@ describe("calculateBodies", () => {
 });
 
 describe("calculateBody", () => {
-  it.each(Object.values(Body))("matches calculateBodies for %s", (body) => {
+  it.each(EPHEMERIS_BODIES)("matches calculateBodies for %s", (body) => {
     const all = calculateBodies(J2000_JULIAN_DAY);
 
     expect(calculateBody(J2000_JULIAN_DAY, body)).toEqual(

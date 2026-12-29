@@ -34,6 +34,7 @@ describe("placeInHouses", () => {
     cusps: EQUAL_CUSPS,
     ascendant: 0,
     midheaven: 270,
+    vertex: 180,
     houseSystem: HouseSystem.Equal,
   };
 

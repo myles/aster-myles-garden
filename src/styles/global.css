@@ -382,6 +382,13 @@ body {
   fill: var(--ink);
 }
 
+/* Letters, such as the Vertex's "Vx", are wider than a symbol. */
+.wheel-body-glyph--lettered {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .wheel-body-degree,
 .wheel-body-retrograde {
   font-family: var(--font-sans);
