@@ -1,0 +1,13 @@
+Icons from Font Awesome Free 7.3.1, by Fonticons, Inc. (https://fontawesome.com)
+
+The icons in icons.ts that come from Font Awesome Free are licensed under
+the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Full Font Awesome Free licence: https://fontawesome.com/license/free
+
+Aster uses each icon's path unchanged. No Font Awesome Pro icons are
+included.
+
+The icons in ./custom are Aster's own, drawn in Font Awesome's style, and
+are covered by this repository's licence.

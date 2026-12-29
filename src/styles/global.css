@@ -139,6 +139,12 @@ body {
     @apply flex flex-col gap-5 rounded-lg border border-rule bg-panel p-5;
   }
 
+  /* An icon, 1em high and as wide as its shape, sitting on the text's
+     baseline as Font Awesome's do. */
+  .ui-icon {
+    @apply inline-block h-[1em] w-auto shrink-0 fill-current align-[-0.125em];
+  }
+
   /* A boxed aside, such as a note that houses fell back near the pole. */
   .ui-callout {
     @apply rounded-md border border-rule bg-panel p-3 text-sm;
@@ -380,13 +386,6 @@ body {
 .wheel-body-glyph {
   font-size: 22px;
   fill: var(--ink);
-}
-
-/* Letters, such as the Vertex's "Vx", are wider than a symbol. */
-.wheel-body-glyph--lettered {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .wheel-body-degree,

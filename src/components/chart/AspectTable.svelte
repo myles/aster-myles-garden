@@ -1,5 +1,6 @@
 <!-- One chart's aspects: each pair of planets, the aspect, and its orb. -->
 <script lang="ts">
+  import ChartSymbol from "@/components/chart/ChartSymbol.svelte";
   import HelpToggle from "@/components/guide/HelpToggle.svelte";
   import { GuideTopic } from "@/components/guide/topics";
   import {
@@ -45,13 +46,13 @@
         {@const info = ASPECT_INFO[aspect.type]}
         <tr>
           <td>
-            {first.glyph}
+            <ChartSymbol glyph={first.glyph} />
             {firstLabel}
-            {first.name} – {second.glyph}
+            {first.name} – <ChartSymbol glyph={second.glyph} />
             {secondLabel}
             {second.name}
           </td>
-          <td>{info.glyph} {info.name}</td>
+          <td><ChartSymbol glyph={info.glyph} /> {info.name}</td>
           <td class="text-right tabular-nums">
             {formatDegrees(aspect.orbDegrees)}
           </td>

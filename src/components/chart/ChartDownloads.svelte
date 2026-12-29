@@ -2,6 +2,7 @@
      transits. The wheel saves as an image, light or dark, the tables as
      CSV. Transits also save the moments they're exact as a calendar. -->
 <script lang="ts">
+  import Icon from "@/components/ui/Icon.svelte";
   import Select from "@/components/ui/Select.svelte";
   import {
     ExportFormat,
@@ -72,21 +73,6 @@
   }
 </script>
 
-{#snippet downloadIcon()}
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 16 16"
-    class="size-4"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
-  </svg>
-{/snippet}
-
 <div>
   <h3 class="ui-heading-section mb-3">Download</h3>
 
@@ -115,7 +101,7 @@
           disabled={isExporting}
           onclick={() => download(() => saveWheel(ExportFormat.Svg))}
         >
-          {@render downloadIcon()} SVG
+          <Icon name="download" /> SVG
         </button>
         <button
           type="button"
@@ -124,7 +110,7 @@
           disabled={isExporting}
           onclick={() => download(() => saveWheel(ExportFormat.Png))}
         >
-          {@render downloadIcon()} PNG
+          <Icon name="download" /> PNG
         </button>
       </div>
     </div>
@@ -143,7 +129,7 @@
           disabled={isExporting}
           onclick={() => download(() => exportTables(subject))}
         >
-          {@render downloadIcon()} CSV
+          <Icon name="download" /> CSV
         </button>
       </div>
     </div>
@@ -168,7 +154,7 @@
                 exportTransitCalendar(calendar.transits, calendar.timeZone),
               )}
           >
-            {@render downloadIcon()} ICS
+            <Icon name="calendar-plus" /> ICS
           </button>
         </div>
       </div>

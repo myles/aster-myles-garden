@@ -5,6 +5,7 @@
 <script lang="ts" generics="T extends Aspect">
   import type { Snippet } from "svelte";
 
+  import ChartSymbol from "@/components/chart/ChartSymbol.svelte";
   import { ASPECT_INFO, type Aspect } from "@/lib/astrology/aspects";
   import { BODY_INFO } from "@/lib/astrology/bodies";
   import { formatDegrees } from "@/lib/format";
@@ -58,9 +59,9 @@
           {@const moving = BODY_INFO[aspect.second]}
           {@const info = ASPECT_INFO[aspect.type]}
           <tr>
-            <td>{moving.glyph} {moving.name}</td>
-            <td>{info.glyph} {info.name}</td>
-            <td>{natal.glyph} {natal.name}</td>
+            <td><ChartSymbol glyph={moving.glyph} /> {moving.name}</td>
+            <td><ChartSymbol glyph={info.glyph} /> {info.name}</td>
+            <td><ChartSymbol glyph={natal.glyph} /> {natal.name}</td>
             <td class="text-right tabular-nums">
               {formatDegrees(aspect.orbDegrees)}
             </td>

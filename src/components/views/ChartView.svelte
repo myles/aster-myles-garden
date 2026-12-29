@@ -1,5 +1,6 @@
 <script lang="ts">
   import Callout from "@/components/ui/Callout.svelte";
+  import Icon from "@/components/ui/Icon.svelte";
   import ZodiacNote from "@/components/chart/ZodiacNote.svelte";
   import AspectPatternList from "@/components/chart/AspectPatternList.svelte";
   import AspectTable from "@/components/chart/AspectTable.svelte";
@@ -32,6 +33,7 @@
     toPatternKey,
     type AspectPattern,
   } from "@/lib/astrology/patterns";
+  import { MOON_PHASE_ICONS } from "@/lib/icons/symbols";
   import { formatPlace } from "@/lib/places";
 
   let { chart }: { chart: Chart } = $props();
@@ -115,6 +117,7 @@
 
   {#if moonPhase}
     <p class="-mt-2 mb-6 text-center text-sm">
+      <Icon name={MOON_PHASE_ICONS[moonPhase.phase]} class="text-ink-muted" />
       Moon phase at birth: {formatMoonPhase(
         moonPhase,
         chart.details.time !== undefined,

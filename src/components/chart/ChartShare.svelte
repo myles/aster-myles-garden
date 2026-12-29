@@ -2,6 +2,7 @@
      until the button is pressed. -->
 <script lang="ts">
   import Button from "@/components/ui/Button.svelte";
+  import Icon from "@/components/ui/Icon.svelte";
   import Input from "@/components/ui/Input.svelte";
   import { SITE_URL } from "@/consts";
   import type { BirthDetails } from "@/lib/charts/chart";
@@ -47,20 +48,7 @@
 
   <div class="flex flex-wrap items-center gap-3">
     <Button variant="tool" onclick={share}>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 16 16"
-        class="size-4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path
-          d="M6.5 9.5a3 3 0 0 0 4.24 0l2-2a3 3 0 0 0-4.24-4.24l-.75.75M9.5 6.5a3 3 0 0 0-4.24 0l-2 2a3 3 0 0 0 4.24 4.24l.75-.75"
-        />
-      </svg>
+      <Icon name="link" />
       Copy link
     </Button>
     <p class="text-ink-muted text-sm" aria-live="polite">{status}</p>

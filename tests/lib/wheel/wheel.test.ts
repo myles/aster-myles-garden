@@ -3,17 +3,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AspectType } from "@/lib/astrology/aspects";
-import { BODY_INFO, Body } from "@/lib/astrology/bodies";
-import { separateDegrees } from "@/lib/astrology/zodiac";
-import { SIGNS } from "@/lib/astrology/zodiac";
+import { Body } from "@/lib/astrology/bodies";
+import { separateDegrees, SIGNS } from "@/lib/astrology/zodiac";
 import { compareCharts } from "@/lib/charts/synastry";
 import { describeBiWheel, describeWheel } from "@/lib/wheel/describe";
-import {
-  drawBiWheel,
-  drawWheel,
-  findSymbolPath,
-  spreadLongitudes,
-} from "@/lib/wheel/wheel";
+import { drawBiWheel, drawWheel, spreadLongitudes } from "@/lib/wheel/wheel";
 
 import { CHART, CHART_WITHOUT_TIME } from "../../fixtures/chart";
 
@@ -68,8 +62,22 @@ const CHARACTER_WIDTH_PX = 7.5;
 const TEXT_HEIGHT_PX = 12;
 const TEXT_CLEARANCE_PX = 1;
 
-/** Where a <text> is drawn, from its anchor and centred baseline. */
+/**
+ * Where a <text> is drawn, from its anchor and centred baseline, or a
+ * small symbol drawn as an icon, such as the retrograde mark, from its
+ * centre: an 8px icon fits in the box a single character would take.
+ */
 function estimateTextBox(text: Element): Box {
+  if (text.matches("path.wheel-symbol")) {
+    const centre = findSymbolCentre(text);
+    return {
+      left: centre.x - CHARACTER_WIDTH_PX / 2,
+      right: centre.x + CHARACTER_WIDTH_PX / 2,
+      top: centre.y - TEXT_HEIGHT_PX / 2,
+      bottom: centre.y + TEXT_HEIGHT_PX / 2,
+    };
+  }
+
   const x = Number(text.getAttribute("x"));
   const y = Number(text.getAttribute("y"));
   const width = (text.textContent?.length ?? 0) * CHARACTER_WIDTH_PX;
@@ -113,26 +121,6 @@ function crosses(line: Element, box: Box): boolean {
   return false;
 }
 
-describe("findSymbolPath", () => {
-  it("has an outline for every sign and every body with a symbol", () => {
-    const glyphs = [
-      ...SIGNS.map((sign) => sign.glyph),
-      ...Object.values(BODY_INFO)
-        .map((info) => info.glyph)
-        .filter((glyph) => glyph !== BODY_INFO[Body.Vertex].glyph),
-    ];
-
-    for (const glyph of glyphs) {
-      expect(findSymbolPath(glyph), glyph).toMatch(/^M[-\d.]/);
-    }
-  });
-
-  it("leaves lettering and numbers as text", () => {
-    expect(findSymbolPath(BODY_INFO[Body.Vertex].glyph)).toBeUndefined();
-    expect(findSymbolPath("12°")).toBeUndefined();
-  });
-});
-
 describe("drawWheel", () => {
   let svg: SVGSVGElement;
 
@@ -143,10 +131,30 @@ describe("drawWheel", () => {
     drawWheel(svg, CHART);
   });
 
-  it("draws the signs' and bodies' symbols as paths, not text", () => {
+  it("draws the signs' and bodies' symbols as icons, not text", () => {
     expect(count("path.wheel-symbol.wheel-sign-glyph")).toBe(12);
     expect(count("path.wheel-symbol.wheel-body-glyph")).toBe(2);
     expect(count("text.wheel-sign-glyph, text.wheel-body-glyph")).toBe(0);
+  });
+
+  it("draws each symbol with its icon", () => {
+    const icons = [...svg.querySelectorAll("path.wheel-symbol")].map((path) =>
+      path.getAttribute("data-icon"),
+    );
+
+    expect(icons.slice(0, 2)).toEqual(["aries", "taurus"]);
+    expect(icons).toContain("circle-dot");
+    expect(icons).toContain("mars");
+  });
+
+  it("mirrors the Moon's icon, which faces the other way", () => {
+    drawWheel(svg, {
+      ...CHART,
+      bodies: [{ ...CHART.bodies[0], body: Body.Moon }],
+    });
+
+    const moon = svg.querySelector('path.wheel-symbol[data-icon="moon"]');
+    expect(moon?.getAttribute("transform")).toMatch(/scale\(-[\d.]+ [\d.]+\)/);
   });
 
   it("names each sign's symbol, for a tooltip", () => {
@@ -161,7 +169,8 @@ describe("drawWheel", () => {
     drawWheel(svg, CHART);
 
     expect(count("path.wheel-sign")).toBe(12);
-    expect(count("path.wheel-symbol")).toBe(14);
+    // 12 signs, 2 bodies and Mars's retrograde mark.
+    expect(count("path.wheel-symbol")).toBe(15);
   });
 
   it("produces a labelled SVG", () => {
@@ -205,6 +214,9 @@ describe("drawWheel", () => {
 
   it("marks retrograde bodies", () => {
     expect(count(".wheel-body-retrograde")).toBe(1);
+    expect(
+      svg.querySelector(".wheel-body-retrograde")?.getAttribute("data-icon"),
+    ).toBe("retrograde");
   });
 
   it("draws aspect lines by quality", () => {

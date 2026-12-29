@@ -21,8 +21,9 @@ import {
   normalizeDegrees,
   SIGNS,
 } from "@/lib/astrology/zodiac";
+import { ICONS } from "@/lib/icons/icons";
+import { findSymbolIcon, type SymbolIcon } from "@/lib/icons/symbols";
 import { describeBiWheel, describeWheel } from "@/lib/wheel/describe";
-import { GLYPH_PATHS } from "@/lib/wheel/glyphs";
 
 const WHEEL_SIZE_PX = 600;
 const CENTRE_PX = WHEEL_SIZE_PX / 2;
@@ -30,12 +31,14 @@ const CENTRE_PX = WHEEL_SIZE_PX / 2;
 const ZODIAC_OUTER_RADIUS_PX = 290;
 const ZODIAC_INNER_RADIUS_PX = 250;
 const SIGN_GLYPH_RADIUS_PX = 270;
-const SIGN_GLYPH_SIZE_PX = 20;
+// Each symbol's drawn height. Font Awesome's icons fill their height,
+// where a font's symbols fill about three quarters of a font size.
+const SIGN_GLYPH_SIZE_PX = 15;
 const MINOR_TICK_LENGTH_PX = 4;
 const MAJOR_TICK_LENGTH_PX = 8;
 const BODY_POINTER_LENGTH_PX = 10;
 const BODY_GLYPH_RADIUS_PX = 220;
-const BODY_GLYPH_SIZE_PX = 22;
+const BODY_GLYPH_SIZE_PX = 16;
 const BODY_LEADER_GAP_PX = 12;
 const BODY_DEGREE_RADIUS_PX = 194;
 const BODY_RETROGRADE_RADIUS_PX = 176;
@@ -48,6 +51,7 @@ const ANGLE_LABEL_WIDTH_PX = 16;
 const ANGLE_LABEL_HEIGHT_PX = 13;
 /** The ℞ is the body annotation nearest the centre. */
 const RETROGRADE_HALF_SIZE_PX = 7;
+const RETROGRADE_SIZE_PX = 8;
 const ANGLE_LABEL_CLEARANCE_PX = 1;
 
 // The bi-wheel's outer ring, outside the zodiac. Its viewBox grows by a
@@ -68,10 +72,7 @@ const MIN_GLYPH_SEPARATION_DEGREES = 8;
 const SPREAD_ITERATIONS = 60;
 
 const COORDINATE_DECIMALS = 2;
-
-const LETTERED_GLYPH_PATTERN = /^[A-Za-z]+$/;
-/** U+FE0E, which asks for a symbol's text form rather than an emoji. */
-const TEXT_PRESENTATION = "\uFE0E";
+const SCALE_DECIMALS = 5;
 
 const WHEEL_TITLE_ID = "wheel-title";
 const WHEEL_DESCRIPTION_ID = "wheel-description";
@@ -123,7 +124,7 @@ type Label = {
   at: Point;
   text: string;
   className: string;
-  /** For a symbol drawn as a path: its size, as a font size would be. */
+  /** For a symbol drawn as an icon: its height. */
   symbolSize?: number;
   /** A tooltip naming a symbol whose group has none. */
   title?: string;
@@ -203,6 +204,11 @@ function round(value: number): number {
   return Number(value.toFixed(COORDINATE_DECIMALS));
 }
 
+/** A symbol's scale, to more places: an icon can be 512 units high. */
+function roundScale(value: number): number {
+  return Number(value.toFixed(SCALE_DECIMALS));
+}
+
 function joinLines(parent: Parent, segments: Segment[]): void {
   parent
     .selectAll("line")
@@ -216,23 +222,29 @@ function joinLines(parent: Parent, segments: Segment[]): void {
 }
 
 /**
- * The outline for a planet's or sign's symbol, or undefined for text the
- * wheel writes out, such as degrees or the Vertex's "Vx". The text
- * presentation selector, U+FE0E, makes no difference to a path.
+ * Where a symbol's icon goes: centred on the label's point, scaled to its
+ * height, and mirrored where the icon faces the other way.
  */
-export function findSymbolPath(text: string): string | undefined {
-  return GLYPH_PATHS[text.replace(TEXT_PRESENTATION, "")];
+function placeSymbol(label: Label, icon: SymbolIcon): string {
+  const [x, y, width, height] = ICONS[icon.name].viewBox;
+  const scale = (label.symbolSize ?? BODY_GLYPH_SIZE_PX) / height;
+  const scaleX = icon.flip ? -scale : scale;
+  return (
+    `translate(${round(label.at.x)} ${round(label.at.y)}) ` +
+    `scale(${roundScale(scaleX)} ${roundScale(scale)}) ` +
+    `translate(${round(-(x + width / 2))} ${round(-(y + height / 2))})`
+  );
 }
 
 /**
- * Draws each label as text, or, where it's a symbol, as a path: fonts
+ * Draws each label as text, or, where it's a symbol, as its icon: fonts
  * with astrological symbols vary from device to device, and a canvas
  * drawing a downloaded PNG may have none.
  */
 function joinLabels(parent: Parent, labels: Label[]): void {
   const symbols = labels.flatMap((label) => {
-    const path = findSymbolPath(label.text);
-    return path ? [{ ...label, path }] : [];
+    const icon = findSymbolIcon(label.text);
+    return icon ? [{ ...label, icon }] : [];
   });
 
   parent
@@ -240,13 +252,9 @@ function joinLabels(parent: Parent, labels: Label[]): void {
     .data(symbols)
     .join("path")
     .attr("class", (d) => `wheel-symbol ${d.className}`)
-    .attr(
-      "transform",
-      (d) =>
-        `translate(${round(d.at.x)} ${round(d.at.y)}) ` +
-        `scale(${d.symbolSize ?? BODY_GLYPH_SIZE_PX})`,
-    )
-    .attr("d", (d) => d.path)
+    .attr("data-icon", (d) => d.icon.name)
+    .attr("transform", (d) => placeSymbol(d, d.icon))
+    .attr("d", (d) => ICONS[d.icon.name].path)
     .each(function (d) {
       select(this)
         .selectAll("title")
@@ -257,7 +265,7 @@ function joinLabels(parent: Parent, labels: Label[]): void {
 
   parent
     .selectAll("text")
-    .data(labels.filter((label) => !findSymbolPath(label.text)))
+    .data(labels.filter((label) => !findSymbolIcon(label.text)))
     .join("text")
     .attr("class", (d) => d.className)
     .attr("x", (d) => round(d.at.x))
@@ -501,10 +509,7 @@ function measureBody(
       at: project(displayLongitude, ascendant, ring.glyphRadius),
       text: info.glyph,
       symbolSize: BODY_GLYPH_SIZE_PX,
-      // A point with no symbol, such as the Vertex's "Vx", is lettered.
-      className: LETTERED_GLYPH_PATTERN.test(info.glyph)
-        ? "wheel-body-glyph wheel-body-glyph--lettered"
-        : "wheel-body-glyph",
+      className: "wheel-body-glyph",
     },
     {
       at: project(displayLongitude, ascendant, ring.degreeRadius),
@@ -518,6 +523,8 @@ function measureBody(
       at: project(displayLongitude, ascendant, ring.retrogradeRadius),
       text: "℞",
       className: "wheel-body-retrograde",
+      symbolSize: RETROGRADE_SIZE_PX,
+      title: "Retrograde",
     });
   }
 

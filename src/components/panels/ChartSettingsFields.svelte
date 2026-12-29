@@ -6,6 +6,7 @@
   import { GuideTopic } from "@/components/guide/topics";
   import { toAyanamsa, TROPICAL } from "@/components/panels/zodiac";
   import Field from "@/components/ui/Field.svelte";
+  import Icon from "@/components/ui/Icon.svelte";
   import Select from "@/components/ui/Select.svelte";
   import {
     ASPECT_SET_NAMES,
@@ -119,12 +120,7 @@
   >
     <span class="text-sm font-medium">
       Chart settings
-      <span
-        aria-hidden="true"
-        class="text-ink-muted inline-block group-open:rotate-90"
-      >
-        ▸
-      </span>
+      <Icon name="caret-right" class="text-ink-muted group-open:rotate-90" />
     </span>
     <span data-settings-summary class="text-ink-muted font-mono text-xs">
       {summary}

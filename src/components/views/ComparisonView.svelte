@@ -8,6 +8,7 @@
   import ZodiacNote from "@/components/chart/ZodiacNote.svelte";
   import ChartDownloads from "@/components/chart/ChartDownloads.svelte";
   import ChartShare from "@/components/chart/ChartShare.svelte";
+  import ChartSymbol from "@/components/chart/ChartSymbol.svelte";
   import ChartWheel from "@/components/chart/ChartWheel.svelte";
   import ComparedPeople from "@/components/chart/ComparedPeople.svelte";
   import PositionsTable from "@/components/chart/PositionsTable.svelte";
@@ -109,9 +110,9 @@
           {@const theirs = BODY_INFO[aspect.second]}
           {@const info = ASPECT_INFO[aspect.type]}
           <tr>
-            <td>{yours.glyph} {yours.name}</td>
-            <td>{info.glyph} {info.name}</td>
-            <td>{theirs.glyph} {theirs.name}</td>
+            <td><ChartSymbol glyph={yours.glyph} /> {yours.name}</td>
+            <td><ChartSymbol glyph={info.glyph} /> {info.name}</td>
+            <td><ChartSymbol glyph={theirs.glyph} /> {theirs.name}</td>
             <td class="text-right tabular-nums">
               {formatDegrees(aspect.orbDegrees)}
             </td>
