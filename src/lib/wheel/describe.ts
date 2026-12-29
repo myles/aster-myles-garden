@@ -14,6 +14,11 @@ import {
 } from "@/lib/astrology/aspects";
 import { BODY_INFO, BodyKind } from "@/lib/astrology/bodies";
 import {
+  describePattern,
+  findAspectPatterns,
+  PATTERN_NOUNS,
+} from "@/lib/astrology/patterns";
+import {
   formatLongitude,
   getSign,
   normalizeDegrees,
@@ -54,7 +59,29 @@ export function describeWheel(chart: WheelChart): string[] {
   }
 
   sentences.push(describeLines(chart.aspects, CROSSES_CENTRE));
+
+  const patterns = describePatterns(chart);
+  if (patterns) {
+    sentences.push(patterns);
+  }
   return sentences;
+}
+
+/**
+ * Example: "Aspect patterns: a T-square, Sun opposite Saturn, both square
+ * Mars; a stellium, Sun, Mercury and Venus in Capricorn."
+ */
+function describePatterns(chart: WheelChart): string | undefined {
+  const patterns = findAspectPatterns(chart.bodies, chart.aspects);
+  if (patterns.length === 0) {
+    return undefined;
+  }
+
+  const parts = patterns.map(
+    (pattern) =>
+      `a ${PATTERN_NOUNS[pattern.type]}, ` + describePattern(pattern),
+  );
+  return `Aspect patterns: ${parts.join("; ")}.`;
 }
 
 /** One sentence per entry, in reading order. */

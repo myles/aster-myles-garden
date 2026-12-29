@@ -9,6 +9,7 @@
     drawWheel,
     type BiWheel,
     type WheelChart,
+    type WheelHighlight,
   } from "@/lib/wheel/wheel";
 
   // svg is bindable so the chart's downloads can export the drawn wheel.
@@ -18,11 +19,14 @@
     chart,
     biWheel,
     title,
+    highlight,
     svg = $bindable(),
   }: {
     chart: WheelChart;
     biWheel?: BiWheel;
     title?: string;
+    /** Planets and aspects to pick out on a single wheel. */
+    highlight?: WheelHighlight;
     svg?: SVGSVGElement;
   } = $props();
 
@@ -45,7 +49,7 @@
       return;
     }
 
-    drawWheel(svg!, chart, title);
+    drawWheel(svg!, chart, title, highlight);
   });
 </script>
 

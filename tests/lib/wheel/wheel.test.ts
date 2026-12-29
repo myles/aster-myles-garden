@@ -167,6 +167,24 @@ describe("drawWheel", () => {
     expect(count(".wheel-aspect--minor")).toBe(1);
   });
 
+  it("picks out highlighted planets and lines, and fades the rest", () => {
+    drawWheel(svg, CHART, undefined, {
+      bodies: [CHART.bodies[0].body],
+      aspects: CHART.aspects,
+    });
+
+    expect(count(".wheel-aspect--highlighted")).toBe(1);
+    expect(count(".wheel-aspect--dimmed")).toBe(0);
+    expect(count("g.wheel-body--highlighted")).toBe(1);
+
+    drawWheel(svg, CHART, undefined, { bodies: [], aspects: [] });
+    expect(count(".wheel-aspect--dimmed")).toBe(1);
+
+    drawWheel(svg, CHART);
+    expect(count(".wheel-aspect--highlighted, .wheel-aspect--dimmed")).toBe(0);
+    expect(count("g.wheel-body--highlighted")).toBe(0);
+  });
+
   it("puts the ascendant at nine o'clock", () => {
     // AC label sits 4° past the ascendant, just left of centre-line.
     const label = [...svg.querySelectorAll(".wheel-axis-label")].find(

@@ -420,3 +420,15 @@ body {
 .wheel-aspect--minor {
   stroke-dasharray: 3 3;
 }
+
+/* An aspect pattern picked out: its lines stand out, the rest recede. */
+.wheel-aspect--highlighted {
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+}
+.wheel-aspect--dimmed {
+  stroke-opacity: 0.2;
+}
+.wheel-body--highlighted .wheel-body-glyph {
+  fill: var(--accent);
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AspectType } from "@/lib/astrology/aspects";
+import { Body } from "@/lib/astrology/bodies";
 import { compareCharts } from "@/lib/charts/synastry";
 import { describeBiWheel, describeWheel } from "@/lib/wheel/describe";
 
@@ -31,6 +32,42 @@ describe("describeWheel", () => {
       "Planets by element: 1 earth, 1 water.",
       "1 aspect line crosses the centre: 1 challenging.",
     ]);
+  });
+
+  it("names the aspect patterns", () => {
+    const chart = {
+      ...CHART,
+      bodies: [
+        ...CHART.bodies,
+        {
+          body: Body.Saturn,
+          longitude: 10,
+          latitude: 0,
+          speed: 0.1,
+          house: 1,
+          isRetrograde: false,
+        },
+      ],
+      aspects: [
+        ...CHART.aspects,
+        {
+          first: Body.Sun,
+          second: Body.Saturn,
+          type: AspectType.Square,
+          orbDegrees: 0,
+        },
+        {
+          first: Body.Mars,
+          second: Body.Saturn,
+          type: AspectType.Square,
+          orbDegrees: 0,
+        },
+      ],
+    };
+
+    expect(describeWheel(chart).at(-1)).toBe(
+      "Aspect patterns: a T-square, Sun opposite Mars, both square Saturn.",
+    );
   });
 
   it("groups bodies that share a sign", () => {

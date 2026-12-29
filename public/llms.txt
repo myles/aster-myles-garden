@@ -184,6 +184,7 @@ https://aster.myles.garden/#date=1990-05-15&time=14:30&lat=43.6833&lon=-79.7667&
 - Under the wheel, the Moon's phase at birth and how much of it was lit, such as "Waxing gibbous, 78% lit".
 - A Positions table: each body's sign, degree, retrograde status and house, plus the Ascendant and Midheaven. Without a birth time, houses and angles are left out.
 - An Aspects table: each aspect between two bodies, with its orb. Major aspects by default; minor ones too when chosen, drawn as dashed lines on the wheel.
+- Under the Aspects table, any aspect patterns: grand trines, T-squares, grand crosses, yods, kites and stelliums. Choosing one picks out its planets and lines on the wheel.
 - Each planet's dignity in the Positions table (rulership, exaltation, detriment or fall), and, with a birth time, the chart ruler: the traditional ruler of the rising sign, with the modern one where it differs.
 - A Balance table: the ten planets counted by element and by modality, naming the planets in each.
 - Downloads of the wheel as SVG or PNG and of both tables as CSV, and a Copy link button that produces a link in the format above.

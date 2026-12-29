@@ -1,6 +1,6 @@
 ---
 title: Balance
-order: 4
+order: 5
 ---
 
 How the planets are spread across the signs' **elements** and **modalities**, and which planets fall in each.
