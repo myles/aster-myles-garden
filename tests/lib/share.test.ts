@@ -162,6 +162,42 @@ describe("share links with aspect settings", () => {
   });
 });
 
+describe("share links with Chiron and high precision", () => {
+  it("adds both, and reads them back", () => {
+    const url = buildShareUrl(
+      { ...CHART.details, includeChiron: true, highPrecision: true },
+      SITE_URL,
+    );
+
+    expect(url).toBe(
+      "https://aster.myles.garden/#date=2000-01-01&time=12:00" +
+        "&place=2643743&house=equal&chiron=on&precision=high",
+    );
+    expect(parseShareHash(new URL(url).hash)).toMatchObject({
+      includeChiron: true,
+      highPrecision: true,
+    });
+  });
+
+  it("leaves both out when they're off", () => {
+    const parsed = parseShareHash(
+      new URL(buildShareUrl(CHART.details, SITE_URL)).hash,
+    );
+
+    expect(parsed?.includeChiron).toBeUndefined();
+    expect(parsed?.highPrecision).toBeUndefined();
+  });
+
+  it.each([
+    ["chiron=yes", "Chiron"],
+    ["precision=low", "precision"],
+  ])("rejects %s", (param, label) => {
+    expect(() =>
+      parseShareHash(`#date=2000-01-01&time=12:00&place=1&${param}`),
+    ).toThrow(`The link's ${label} setting isn't known`);
+  });
+});
+
 describe("share links in the sidereal zodiac", () => {
   it("adds the ayanamsa, and reads it back", () => {
     const url = buildShareUrl(

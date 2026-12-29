@@ -142,4 +142,14 @@ describe("ChartView", () => {
       screen.getByText("No aspect patterns among these aspects."),
     ).toBeTruthy();
   });
+
+  it("says when Chiron was asked for but couldn't be placed", () => {
+    render(ChartView, {
+      chart: { ...CHART, details: { ...CHART.details, includeChiron: true } },
+    });
+
+    expect(
+      screen.getByText(/Chiron can only be placed for births from 1800/),
+    ).toBeTruthy();
+  });
 });

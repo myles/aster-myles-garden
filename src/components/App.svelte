@@ -112,6 +112,8 @@
   // TROPICAL, or the ayanamsa of a sidereal zodiac.
   let zodiac: string = $state(TROPICAL);
   const ayanamsa = $derived(toAyanamsa(zodiac));
+  let includeChiron = $state(false);
+  let highPrecision = $state(false);
   let chart: Chart | undefined = $state.raw();
   let comparedChart: Chart | undefined = $state.raw();
   let comparisonStyle = $state(ComparisonStyle.BiWheel);
@@ -286,6 +288,8 @@
       houseSystem = shared.houseSystem;
       ({ aspectSet, orbSize } = shared.aspectSettings);
       zodiac = shared.ayanamsa ?? TROPICAL;
+      includeChiron = shared.includeChiron ?? false;
+      highPrecision = shared.highPrecision ?? false;
       yours = await fillForm(shared);
 
       closePanel();
@@ -366,6 +370,8 @@
       houseSystem = saved.houseSystem;
       ({ aspectSet, orbSize } = saved.aspectSettings);
       zodiac = saved.ayanamsa ?? TROPICAL;
+      includeChiron = saved.includeChiron ?? false;
+      highPrecision = saved.highPrecision ?? false;
     } catch (cause) {
       settingsNote =
         "Couldn't read your saved settings, so the defaults are in use: " +
@@ -385,6 +391,8 @@
         houseSystem,
         aspectSettings: { aspectSet, orbSize },
         ayanamsa,
+        includeChiron,
+        highPrecision,
       });
       settingsNote = "";
     } catch (cause) {
@@ -498,6 +506,9 @@
       houseSystem: system,
       aspectSettings: { aspectSet, orbSize },
       ayanamsa,
+      // Left out when off, as a chart made before they existed is.
+      ...(includeChiron && { includeChiron }),
+      ...(highPrecision && { highPrecision }),
     };
   }
 
@@ -530,7 +541,7 @@
         return false;
       }
 
-      await loadChartEngine();
+      await loadChartEngine(yourDetails);
       const nextChart = createChart(yourDetails);
       const nextComparedChart = theirDetails
         ? createChart(theirDetails)
@@ -580,7 +591,7 @@
         return false;
       }
 
-      await loadChartEngine();
+      await loadChartEngine(yourDetails);
       const nextChart = createChart(yourDetails);
       const nextComparedChart = createChart(theirDetails);
 
@@ -866,6 +877,8 @@
           bind:zodiac
           bind:aspectSet
           bind:orbSize
+          bind:includeChiron
+          bind:highPrecision
           {isHouseSystemUnused}
           note={settingsNote}
           onchange={onSettingChange}

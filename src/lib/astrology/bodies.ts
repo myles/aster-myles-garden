@@ -9,6 +9,7 @@ export enum Body {
   Uranus = "uranus",
   Neptune = "neptune",
   Pluto = "pluto",
+  Chiron = "chiron",
   NorthNode = "northNode",
   SouthNode = "southNode",
   Lilith = "lilith",
@@ -18,6 +19,8 @@ export enum Body {
 
 export enum BodyKind {
   Planet = "planet",
+  /** Aspected like a planet, but not one of the ten: Chiron. */
+  Asteroid = "asteroid",
   Point = "point",
 }
 
@@ -39,6 +42,7 @@ export const BODY_INFO: Record<Body, BodyInfo> = {
   [Body.Uranus]: { name: "Uranus", glyph: "♅︎", kind: BodyKind.Planet },
   [Body.Neptune]: { name: "Neptune", glyph: "♆︎", kind: BodyKind.Planet },
   [Body.Pluto]: { name: "Pluto", glyph: "♇︎", kind: BodyKind.Planet },
+  [Body.Chiron]: { name: "Chiron", glyph: "⚷︎", kind: BodyKind.Asteroid },
   [Body.NorthNode]: {
     name: "North Node",
     glyph: "☊︎",
@@ -68,10 +72,29 @@ export const HOUSE_POINTS = [Body.PartOfFortune, Body.Vertex] as const;
 
 export type HousePoint = (typeof HOUSE_POINTS)[number];
 
-/** Bodies the ephemeris gives at any moment. */
+/** Bodies the ephemeris can give for a moment. */
 export type EphemerisBody = Exclude<Body, HousePoint>;
 
+/**
+ * Bodies shown only when asked for: Chiron needs data files the site
+ * loads only then.
+ */
+export const OPTIONAL_BODIES: readonly EphemerisBody[] = [Body.Chiron];
+
+/** Bodies the ephemeris gives for every chart, in order. */
 export const EPHEMERIS_BODIES = BODIES.filter(
+  (body): body is EphemerisBody =>
+    !(HOUSE_POINTS as readonly Body[]).includes(body) &&
+    !OPTIONAL_BODIES.includes(body as EphemerisBody),
+);
+
+/** Every ephemeris body, optional ones too, in order. */
+export const ALL_EPHEMERIS_BODIES = BODIES.filter(
   (body): body is EphemerisBody =>
     !(HOUSE_POINTS as readonly Body[]).includes(body),
 );
+
+/** Bodies the aspect finder looks at: the planets, and Chiron. */
+export function isAspected(body: Body): boolean {
+  return BODY_INFO[body].kind !== BodyKind.Point;
+}

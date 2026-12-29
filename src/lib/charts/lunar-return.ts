@@ -15,7 +15,7 @@ import {
 import { ChartInputError } from "@/lib/charts/errors";
 import { findBody, findReturnNear } from "@/lib/charts/returns";
 import { browserEphemeris, type Ephemeris } from "@/lib/engine/ephemeris";
-import { inZodiac } from "@/lib/engine/sidereal";
+import { readSky } from "@/lib/engine/sky";
 import {
   fromJulianDay,
   toJulianDay,
@@ -62,7 +62,7 @@ export function findLunarReturn(
     );
   }
 
-  const sky = inZodiac(ephemeris, natal.details.ayanamsa);
+  const sky = readSky(ephemeris, natal.details);
   const natalMoon = findBody(natal.bodies, Body.Moon);
   const findNear = (julianDay: number) => {
     const found = findReturnNear(

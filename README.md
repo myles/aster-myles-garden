@@ -18,6 +18,7 @@ Most birth chart tools send your details off to a server you don't control, then
 - **Readable chart wheel.** Rendered as SVG, so it stays crisp at any size and is easy to style or export. A written description of what it shows is read out by screen readers and shown under the wheel.
 - **Multiple house systems.** Placidus by default, with others available.
 - **Tropical or sidereal.** The tropical zodiac by default, or the sidereal, with a choice of ayanamsa: Lahiri, Fagan–Bradley, Krishnamurti, Raman, Yukteshwar or True Chitrapaksha.
+- **Chiron and high precision, when asked for.** Chiron, and positions read from the Swiss Ephemeris's own data files, for births from 1800 to 2399. The files are fetched only when one is turned on, so the site stays small and works offline without them.
 - **More than one chart.** Compare two people as a bi-wheel or a composite, set transits or secondary progressions against a natal chart, or cast a year's solar return or a month's lunar return.
 - **Explained as you go.** A "?" beside each field, setting, table and chart opens a short note on what it means, and the [guide](https://aster.myles.garden/guide/) gathers them all on one page.
 - **Works offline.** Once the site has been opened, a service worker keeps the pages, the guide included, and the calculation engine cached, so charts draw without a connection. It can be installed as an app from the browser's menu. The API is never cached.
@@ -190,7 +191,7 @@ The page's footer shows the version from `package.json`, linked to its release, 
 
 **AGPL-3.0.**
 
-This project bundles the Swiss Ephemeris, which is dual-licensed under the AGPL or a commercial licence from Astrodienst AG. Because the compiled library is shipped to the browser, the app as a whole is distributed under the AGPL. Code original to this repository is authored by me, but the combined, deployed work carries AGPL terms — including the obligation to make source available.
+This project bundles the Swiss Ephemeris, and three of its data files in `public/ephemeris/` (copied from `@swisseph/node`), which are dual-licensed under the AGPL or a commercial licence from Astrodienst AG. Because the compiled library is shipped to the browser, the app as a whole is distributed under the AGPL. Code original to this repository is authored by me, but the combined, deployed work carries AGPL terms — including the obligation to make source available.
 
 If you want to build on this in a closed-source or permissively-licensed project, you'll need either a commercial Swiss Ephemeris licence or a different ephemeris engine.
 

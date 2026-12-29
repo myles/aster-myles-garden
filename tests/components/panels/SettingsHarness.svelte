@@ -17,6 +17,8 @@
   zodiac={TROPICAL}
   aspectSet={AspectSet.Major}
   orbSize={OrbSize.Standard}
+  includeChiron={false}
+  highPrecision={false}
   isHouseSystemUnused={false}
   note=""
   onchange={() => {}}

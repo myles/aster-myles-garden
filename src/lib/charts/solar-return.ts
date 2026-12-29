@@ -13,7 +13,7 @@ import {
 import { ChartInputError } from "@/lib/charts/errors";
 import { findBody, findReturnNear } from "@/lib/charts/returns";
 import { browserEphemeris, type Ephemeris } from "@/lib/engine/ephemeris";
-import { inZodiac } from "@/lib/engine/sidereal";
+import { readSky } from "@/lib/engine/sky";
 import { fromJulianDay, toJulianDay, toLocal } from "@/lib/time";
 
 /** The mean length of the Sun's year, in days. */
@@ -70,7 +70,7 @@ export function findSolarReturn(
     natalSun.longitude,
     toJulianDay(birthday),
     SUN_TOLERANCE_DEGREES,
-    inZodiac(ephemeris, natal.details.ayanamsa),
+    readSky(ephemeris, natal.details),
   );
   if (julianDay === undefined) {
     throw new Error(`Couldn't find the solar return for ${year}.`);

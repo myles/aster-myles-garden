@@ -47,6 +47,7 @@ const MAX_SPEED_DEGREES_PER_DAY: Record<EphemerisBody, number> = {
   [Body.Uranus]: 0.08,
   [Body.Neptune]: 0.05,
   [Body.Pluto]: 0.05,
+  [Body.Chiron]: 0.15,
   [Body.NorthNode]: 0.25,
   [Body.SouthNode]: 0.25,
   [Body.Lilith]: 0.15,

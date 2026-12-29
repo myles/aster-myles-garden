@@ -38,6 +38,19 @@ describe("readPreferences", () => {
     expect(readPreferences(storage)).toEqual(sidereal);
   });
 
+  it("reads back Chiron and high precision", () => {
+    const storage = new MemoryStorage();
+    const extended = {
+      ...PREFERENCES,
+      includeChiron: true,
+      highPrecision: true,
+    };
+
+    writePreferences(storage, extended);
+
+    expect(readPreferences(storage)).toEqual(extended);
+  });
+
   it("reads settings saved before the zodiac could be chosen as tropical", () => {
     const storage = new MemoryStorage();
     storage.setItem(
@@ -82,6 +95,16 @@ describe("readPreferences", () => {
         aspectSet: "all",
         orbSize: "tight",
         ayanamsa: "moon",
+      }),
+    ],
+    [
+      "has a Chiron setting that isn't true or false",
+      JSON.stringify({
+        version: 1,
+        houseSystem: "koch",
+        aspectSet: "all",
+        orbSize: "tight",
+        includeChiron: "yes",
       }),
     ],
   ])("throws when what's stored %s", (_, raw) => {

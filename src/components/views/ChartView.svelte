@@ -8,7 +8,11 @@
   import ChartShare from "@/components/chart/ChartShare.svelte";
   import ChartWheel from "@/components/chart/ChartWheel.svelte";
   import PositionsTable from "@/components/chart/PositionsTable.svelte";
-  import { usesFallbackHouses, type Chart } from "@/lib/charts/chart";
+  import {
+    isChironMissing,
+    usesFallbackHouses,
+    type Chart,
+  } from "@/lib/charts/chart";
   import { SubjectKind } from "@/lib/downloads/export";
   import {
     formatBirthDate,
@@ -87,6 +91,13 @@
   {#if fallbackNote}
     <Callout class="mt-4">
       {fallbackNote}
+    </Callout>
+  {/if}
+
+  {#if isChironMissing(chart)}
+    <Callout class="mt-4">
+      Chiron can only be placed for births from 1800 to 2399, so it's left out
+      of this chart.
     </Callout>
   {/if}
 

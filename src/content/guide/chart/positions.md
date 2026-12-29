@@ -16,6 +16,8 @@ The **chart ruler** is the traditional ruler of the sign on the ascendant, so it
 
 Besides the planets, the table shows three points: the **North and South Nodes**, where the Moon's path crosses the Sun's, and **Lilith**, the point of the Moon's orbit farthest from Earth.
 
+When the **Chiron** setting is on, **Chiron** is listed after Pluto.
+
 With a birth time, it shows two more, worked out from the houses:
 
 - The **Part of Fortune** is as far from the ascendant as the Moon is from the Sun: the ascendant plus the Moon less the Sun. In a night chart, with the Sun below the horizon, it's reversed: the ascendant plus the Sun less the Moon.

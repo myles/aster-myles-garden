@@ -19,12 +19,14 @@ const PAGE_FILENAME = "index.html";
 
 /**
  * Built files left out of the precache, by path prefix: the API, which is
- * never cached; the place index, cached on first use since it's large;
- * and files for other sites and tools rather than the page.
+ * never cached; the place index and the engine's data files, cached on
+ * first use since they're large; and files for other sites and tools
+ * rather than the page.
  */
 const UNCACHED_PATH_PREFIXES = [
   "/api/",
   "/data/",
+  "/ephemeris/",
   "/og-image.jpg",
   "/x-card.jpg",
   "/llms.txt",

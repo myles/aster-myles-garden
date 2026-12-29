@@ -11,6 +11,8 @@ export enum GuideTopic {
   Zodiac = "settings/zodiac",
   Aspects = "settings/aspects",
   Orbs = "settings/orbs",
+  Chiron = "settings/chiron",
+  Precision = "settings/precision",
   Wheel = "chart/wheel",
   Positions = "chart/positions",
   AspectsTable = "chart/aspects-table",

@@ -52,6 +52,33 @@ test("draws a chart using the real calculation engine", async ({ page }) => {
   await expect(page).toHaveURL("/");
 });
 
+test("fetches the asteroid file only once Chiron is shown", async ({
+  page,
+}) => {
+  const fetched: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/ephemeris/")) {
+      fetched.push(pathname);
+    }
+  });
+
+  await drawChart(page);
+  const wheel = page.getByRole("img", { name: "Natal chart wheel" });
+  await expect(wheel.locator("g.wheel-body title")).not.toContainText([
+    "Chiron",
+  ]);
+  expect(fetched).toEqual([]);
+
+  await page.getByText("Chart settings").click();
+  await page.getByLabel("Chiron", { exact: true }).selectOption("Show");
+
+  await expect(
+    wheel.locator("g.wheel-body title", { hasText: "Chiron" }),
+  ).toHaveCount(1);
+  expect(fetched).toEqual(["/ephemeris/seas_18.se1"]);
+});
+
 for (const format of ["SVG", "PNG"]) {
   test(`keeps angle labels clear and exports ${format}`, async ({
     page,

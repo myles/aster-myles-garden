@@ -1,6 +1,6 @@
 import type { BodyPosition } from "@/lib/engine/ephemeris";
 
-import { Body, BODY_INFO, BodyKind } from "@/lib/astrology/bodies";
+import { isAspected, type Body } from "@/lib/astrology/bodies";
 import { separateDegrees } from "@/lib/astrology/zodiac";
 
 export enum AspectType {
@@ -276,9 +276,10 @@ export function findAspectsBetween(
   return aspects.toSorted((a, b) => a.orbDegrees - b.orbDegrees);
 }
 
-/** Points such as the lunar node are left out to keep the wheel readable. */
+/**
+ * Points such as the lunar node are left out to keep the wheel readable.
+ * Chiron, when shown, is aspected like a planet.
+ */
 function selectPlanets(positions: BodyPosition[]): BodyPosition[] {
-  return positions.filter(
-    (position) => BODY_INFO[position.body].kind === BodyKind.Planet,
-  );
+  return positions.filter((position) => isAspected(position.body));
 }

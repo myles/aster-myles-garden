@@ -132,6 +132,24 @@ export const chartRequestSchemaV1 = z
         "it out for the tropical zodiac.",
       examples: [Ayanamsa.Lahiri],
     }),
+    includeChiron: z
+      .boolean()
+      .default(false)
+      .meta({
+        description:
+          "Add Chiron, from the Swiss Ephemeris asteroid file. It covers " +
+          "births from 1800 to 2399; outside them Chiron is left out.",
+      }),
+    highPrecision: z
+      .boolean()
+      .default(false)
+      .meta({
+        description:
+          "Read the planets and the Moon from the Swiss Ephemeris data " +
+          "files instead of the built-in Moshier ephemeris. The files " +
+          "cover 1800 to 2399; outside them Moshier is used. The " +
+          "difference is well under a minute of arc.",
+      }),
     placeName: z
       .string()
       .trim()
@@ -288,6 +306,14 @@ export const chartSchemaV1 = z
           "already moved back by this.",
         examples: [23.7],
       }),
+    includeChiron: z.boolean().meta({
+      description:
+        "Whether Chiron was asked for. It's in bodies only for births " +
+        "from 1800 to 2399.",
+    }),
+    highPrecision: z.boolean().meta({
+      description: "Whether the Swiss Ephemeris data files were read.",
+    }),
     bodies: z.array(placedBodySchemaV1),
     houses: housesSchemaV1.optional().meta({
       description: "Absent without a birth time.",

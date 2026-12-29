@@ -19,6 +19,10 @@ import { HOUSE_COUNT, type HouseSystem } from "@/lib/astrology/houses";
 import {
   calculateEveryBody,
   calculateOneBody,
+  DEFAULT_EPHEMERIS_OPTIONS,
+  type EphemerisOptions,
+  listBodies,
+  selectFlags,
   SWE_BODIES,
   type SweBody,
   SWE_CALCULATION_FLAGS,
@@ -51,11 +55,16 @@ function castHouses(
   };
 }
 
-function calculateSweBody(julianDay: number, body: SweBody): BodyPosition {
+function calculateSweBody(
+  julianDay: number,
+  body: SweBody,
+  options: EphemerisOptions,
+): BodyPosition {
+  // Without the Moshier flag, the binding reads the data files it ships.
   const position = calculatePosition(
     julianDay,
     SWE_BODIES[body],
-    SWE_CALCULATION_FLAGS,
+    selectFlags(body, options),
   );
 
   return {
@@ -66,40 +75,52 @@ function calculateSweBody(julianDay: number, body: SweBody): BodyPosition {
   };
 }
 
-export const nodeEphemeris: Ephemeris = {
-  calculateBodies(julianDay) {
-    return calculateEveryBody((body) => calculateSweBody(julianDay, body));
-  },
-
-  calculateBody(julianDay, body) {
-    return calculateOneBody(body, (sweBody) =>
-      calculateSweBody(julianDay, sweBody),
-    );
-  },
-
-  calculateAyanamsa(julianDay, ayanamsa) {
-    // The engine keeps one sidereal mode at a time, so set it each call.
-    setSiderealMode(SWE_SIDEREAL_MODES[ayanamsa]);
-    return getAyanamsaExUt(julianDay, SWE_CALCULATION_FLAGS);
-  },
-
-  calculateHouses(julianDay, latitude, longitude, houseSystem) {
-    try {
-      return castHouses(julianDay, latitude, longitude, houseSystem);
-    } catch (error) {
-      // The native binding throws where the engine falls back, which only
-      // these systems do. Casting the fallback ourselves matches the WASM
-      // driver; any other failure is rethrown.
-      if (!SWE_POLAR_LIMITED_SYSTEMS.has(houseSystem)) {
-        throw error;
-      }
-
-      return castHouses(
-        julianDay,
-        latitude,
-        longitude,
-        SWE_POLAR_FALLBACK_SYSTEM,
+/** The native driver for a set of options. */
+function createNodeEphemeris(options: EphemerisOptions): Ephemeris {
+  return {
+    calculateBodies(julianDay) {
+      return calculateEveryBody(
+        (body) => calculateSweBody(julianDay, body, options),
+        listBodies(julianDay, options),
       );
-    }
-  },
-};
+    },
+
+    calculateBody(julianDay, body) {
+      return calculateOneBody(body, (sweBody) =>
+        calculateSweBody(julianDay, sweBody, options),
+      );
+    },
+
+    calculateAyanamsa(julianDay, ayanamsa) {
+      // The engine keeps one sidereal mode at a time, so set it each call.
+      setSiderealMode(SWE_SIDEREAL_MODES[ayanamsa]);
+      return getAyanamsaExUt(julianDay, SWE_CALCULATION_FLAGS);
+    },
+
+    calculateHouses(julianDay, latitude, longitude, houseSystem) {
+      try {
+        return castHouses(julianDay, latitude, longitude, houseSystem);
+      } catch (error) {
+        // The native binding throws where the engine falls back, which only
+        // these systems do. Casting the fallback ourselves matches the WASM
+        // driver; any other failure is rethrown.
+        if (!SWE_POLAR_LIMITED_SYSTEMS.has(houseSystem)) {
+          throw error;
+        }
+
+        return castHouses(
+          julianDay,
+          latitude,
+          longitude,
+          SWE_POLAR_FALLBACK_SYSTEM,
+        );
+      }
+    },
+
+    configure: createNodeEphemeris,
+  };
+}
+
+export const nodeEphemeris: Ephemeris = createNodeEphemeris(
+  DEFAULT_EPHEMERIS_OPTIONS,
+);

@@ -187,6 +187,35 @@ describe("handleChartRequest", () => {
     );
   });
 
+  it("adds Chiron when asked, and carries it in the share link", async () => {
+    const plain = (await (await postChart(BIRTH)).json()) as ChartV1;
+    const response = await postChart({ ...BIRTH, includeChiron: true });
+    const withChiron = (await response.json()) as ChartV1;
+
+    expect(plain.includeChiron).toBe(false);
+    expect(plain.bodies.map((body) => body.body)).not.toContain(Body.Chiron);
+    expect(response.status).toBe(200);
+    expect(withChiron.includeChiron).toBe(true);
+    expect(withChiron.highPrecision).toBe(false);
+    expect(
+      withChiron.bodies.find((body) => body.body === Body.Chiron)?.name,
+    ).toBe("Chiron");
+    expect(
+      parseShareHash(new URL(withChiron.shareUrl).hash)?.includeChiron,
+    ).toBe(true);
+  });
+
+  it("reads the data files at high precision", async () => {
+    const response = await postChart({ ...BIRTH, highPrecision: true });
+    const chart = (await response.json()) as ChartV1;
+
+    expect(response.status).toBe(200);
+    expect(chart.highPrecision).toBe(true);
+    expect(parseShareHash(new URL(chart.shareUrl).hash)?.highPrecision).toBe(
+      true,
+    );
+  });
+
   it("names the house system it used", async () => {
     const chart = (await (await postChart(BIRTH)).json()) as ChartV1;
 

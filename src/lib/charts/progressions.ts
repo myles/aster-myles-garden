@@ -9,7 +9,7 @@ import { findAspectsBetween, type Aspect } from "@/lib/astrology/aspects";
 import { placeInHouses, type HouseOverlay } from "@/lib/astrology/houses";
 import { ChartInputError } from "@/lib/charts/errors";
 import { browserEphemeris, type Ephemeris } from "@/lib/engine/ephemeris";
-import { inZodiac } from "@/lib/engine/sidereal";
+import { readSky } from "@/lib/engine/sky";
 import {
   fromJulianDay,
   toJulianDay,
@@ -69,7 +69,7 @@ export function createProgressions(
     (toJulianDay(readAt) - natal.julianDay) / TROPICAL_YEAR_DAYS;
   const skyJulianDay = natal.julianDay + yearsLived;
 
-  const bodies = inZodiac(ephemeris, natal.details.ayanamsa)
+  const bodies = readSky(ephemeris, natal.details)
     .calculateBodies(skyJulianDay)
     .map((position) =>
       Object.assign({}, position, { isRetrograde: position.speed < 0 }),
