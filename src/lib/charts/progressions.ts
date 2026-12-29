@@ -58,16 +58,7 @@ export function createProgressions(
   forDate: LocalDate,
   ephemeris: Ephemeris = browserEphemeris,
 ): Progressions {
-  if (compareDates(forDate, natal.details.date) < 0) {
-    throw new ChartInputError("Choose a date from the birth onwards.");
-  }
-
-  // On the birth date itself, noon UT can fall a little before the
-  // birth; that's a few minutes of progressed sky, so it's left alone.
-  const readAt = toUtc({ ...forDate, ...READ_AT_TIME }, READ_AT_TIME_ZONE);
-  const yearsLived =
-    (toJulianDay(readAt) - natal.julianDay) / TROPICAL_YEAR_DAYS;
-  const skyJulianDay = natal.julianDay + yearsLived;
+  const skyJulianDay = findProgressedJulianDay(natal, forDate);
 
   const bodies = readSky(ephemeris, natal.details)
     .calculateBodies(skyJulianDay)
@@ -88,6 +79,28 @@ export function createProgressions(
     ),
     inNatalHouses: placeInHouses(bodies, natal.houses),
   };
+}
+
+/**
+ * The moment, as a Julian day (UT), whose sky stands for a date in a
+ * progressed chart: a day after birth for each year lived. Throws for a
+ * date before the birth.
+ */
+export function findProgressedJulianDay(
+  natal: Chart,
+  forDate: LocalDate,
+): number {
+  if (compareDates(forDate, natal.details.date) < 0) {
+    throw new ChartInputError("Choose a date from the birth onwards.");
+  }
+
+  // On the birth date itself, noon UT can fall a little before the
+  // birth; that's a few minutes of progressed sky, so it's left alone.
+  const readAt = toUtc({ ...forDate, ...READ_AT_TIME }, READ_AT_TIME_ZONE);
+  const yearsLived =
+    (toJulianDay(readAt) - natal.julianDay) / TROPICAL_YEAR_DAYS;
+
+  return natal.julianDay + yearsLived;
 }
 
 /** Negative when `a` comes first, zero on the same day. */

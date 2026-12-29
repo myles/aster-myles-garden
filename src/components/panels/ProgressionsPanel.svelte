@@ -1,4 +1,5 @@
-<!-- The date to progress your chart to. -->
+<!-- The date to progress your chart to, or, with its own words, to
+     direct it to by solar arc. -->
 <script lang="ts">
   import { PROGRESSIONS_DATE_ID } from "@/components/panels/ids";
   import Alert from "@/components/ui/Alert.svelte";
@@ -16,6 +17,11 @@
     onsubmit,
     onToday,
     onBack,
+    id = PROGRESSIONS_DATE_ID,
+    title = "Progressed date",
+    description:
+      descriptionText = "Your chart moved on a day for each year of life, to this date.",
+    submitLabel = "Show progressions",
   }: {
     /** As <input type="date"> holds it. */
     date: string;
@@ -25,16 +31,20 @@
     onsubmit: (event: SubmitEvent) => void;
     onToday: () => void;
     onBack: () => void;
+    /** The date field's id, which the panel's opener focuses. */
+    id?: string;
+    title?: string;
+    description?: string;
+    submitLabel?: string;
   } = $props();
 </script>
 
-<FormPanel title="Progressed date" {onsubmit}>
-  {#snippet description()}Your chart moved on a day for each year of life, to
-    this date.{/snippet}
+<FormPanel {title} {onsubmit}>
+  {#snippet description()}{descriptionText}{/snippet}
 
-  <Field id={PROGRESSIONS_DATE_ID} label="Date">
+  <Field {id} label="Date">
     <Input
-      id={PROGRESSIONS_DATE_ID}
+      {id}
       name="progressionsDate"
       type="date"
       required
@@ -45,7 +55,7 @@
   </Field>
 
   <ButtonRow>
-    <Button variant="primary" type="submit">Show progressions</Button>
+    <Button variant="primary" type="submit">{submitLabel}</Button>
     <Button onclick={onToday}>Today</Button>
     <Button onclick={onBack}>Back to your chart</Button>
   </ButtonRow>

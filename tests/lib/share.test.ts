@@ -162,6 +162,36 @@ describe("share links with aspect settings", () => {
   });
 });
 
+describe("share links for solar arc directions", () => {
+  it("adds the date, and reads it back", () => {
+    const url = buildShareUrl(CHART.details, SITE_URL, {
+      solarArcForDate: { year: 2026, month: 11, day: 14 },
+    });
+
+    expect(url).toContain("&solarArc=2026-11-14");
+    expect(parseShareHash(new URL(url).hash)?.solarArcForDate).toEqual({
+      year: 2026,
+      month: 11,
+      day: 14,
+    });
+  });
+
+  it("rejects a date that isn't one", () => {
+    expect(() =>
+      parseShareHash("#date=2000-01-01&time=12:00&place=1&solarArc=2026-02-30"),
+    ).toThrow("The link's solar arc date isn't valid");
+  });
+
+  it("can't be shown with progressions", () => {
+    expect(() =>
+      parseShareHash(
+        "#date=2000-01-01&time=12:00&place=1&solarArc=2026-01-01" +
+          "&progressed=2026-01-01",
+      ),
+    ).toThrow("only one of");
+  });
+});
+
 describe("share links with Chiron and high precision", () => {
   it("adds both, and reads them back", () => {
     const url = buildShareUrl(

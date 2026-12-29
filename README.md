@@ -4,7 +4,7 @@ A birth chart generator that runs entirely in the browser. Give it a date, a tim
 
 Lives at [aster.myles.garden](https://aster.myles.garden). Named for the star-shaped flower — _aster_ is Greek for "star".
 
-> **Status:** working. Natal charts, comparisons, composites, transits, progressions, solar returns and lunar returns are all in place.
+> **Status:** working. Natal charts, comparisons, composites, transits, progressions, solar arc directions, solar returns and lunar returns are all in place.
 
 ## Why
 
@@ -19,7 +19,7 @@ Most birth chart tools send your details off to a server you don't control, then
 - **Multiple house systems.** Placidus by default, with others available.
 - **Tropical or sidereal.** The tropical zodiac by default, or the sidereal, with a choice of ayanamsa: Lahiri, Fagan–Bradley, Krishnamurti, Raman, Yukteshwar or True Chitrapaksha.
 - **Chiron and high precision, when asked for.** Chiron, and positions read from the Swiss Ephemeris's own data files, for births from 1800 to 2399. The files are fetched only when one is turned on, so the site stays small and works offline without them.
-- **More than one chart.** Compare two people as a bi-wheel or a composite, set transits or secondary progressions against a natal chart, or cast a year's solar return or a month's lunar return.
+- **More than one chart.** Compare two people as a bi-wheel or a composite, set transits, secondary progressions or solar arc directions against a natal chart, or cast a year's solar return or a month's lunar return.
 - **Explained as you go.** A "?" beside each field, setting, table and chart opens a short note on what it means, and the [guide](https://aster.myles.garden/guide/) gathers them all on one page.
 - **Works offline.** Once the site has been opened, a service worker keeps the pages, the guide included, and the calculation engine cached, so charts draw without a connection. It can be installed as an app from the browser's menu. The API is never cached.
 
@@ -95,9 +95,10 @@ New to birth charts? Press the **?** beside any field, setting, table or chart f
 6. Press **Compare with someone else** under the form to add a second person. The chart becomes a bi-wheel, with their planets outside the zodiac, plus the aspects between you and where each person's planets fall in the other's houses. Choose **Composite** to see one chart for the pair instead, made from the midpoints of your positions.
 7. Press **See transits** to set the sky at a moment, now by default, against your chart. Transits count within 2° of exact, and the time is read in your own time zone. Each transit shows when it's exact and when it's in orb, searched up to five years either way. A planet that turns retrograde can be exact more than once while in orb, and each time is listed.
 8. Press **See progressions** to see your chart moved on a day for each year of life, to today by default or any date after your birth, set against your natal chart as transits are. Progressions count within 1° of exact. Without a birth time there are no houses, and the progressed Moon could be up to 7° out.
-9. Press **See solar return** for the chart of the moment the Sun gets back to where it was when you were born. It opens on the return in effect now, cast at your birthplace; change the year, or the place to where you'll be on that birthday. Choose **Against natal chart** to see your natal planets inside a bi-wheel and the return outside, with aspects between them and each return planet's natal house. **Return alone** restores the standalone chart. Share links and downloads follow the selected view. It needs your birth time.
-10. Press **See lunar return** for the chart of the moment the Moon gets back to where it was when you were born, which happens about every 27 days. It opens on the return in effect today, cast at your birthplace; choose another date to see the return in effect then, or the place to where you'll be. Choosing the day a return comes on shows that return. **Against natal chart** and **Return alone** work as they do for a solar return. It needs your birth time.
-11. Type a name under **Save as** to keep a chart's details in this browser. Saved charts appear at the top of each form, where **Use** fills it in and draws it, and **Forget** removes it. They're stored only in your browser's local storage and never sent anywhere.
+9. Press **See solar arc directions** to move every point in your chart on by the progressed Sun's arc, about a degree a year, to today by default or any date after your birth. The directed planets sit outside your natal chart, with their aspects to it within 1° and the directed ascendant and midheaven.
+10. Press **See solar return** for the chart of the moment the Sun gets back to where it was when you were born. It opens on the return in effect now, cast at your birthplace; change the year, or the place to where you'll be on that birthday. Choose **Against natal chart** to see your natal planets inside a bi-wheel and the return outside, with aspects between them and each return planet's natal house. **Return alone** restores the standalone chart. Share links and downloads follow the selected view. It needs your birth time.
+11. Press **See lunar return** for the chart of the moment the Moon gets back to where it was when you were born, which happens about every 27 days. It opens on the return in effect today, cast at your birthplace; choose another date to see the return in effect then, or the place to where you'll be. Choosing the day a return comes on shows that return. **Against natal chart** and **Return alone** work as they do for a solar return. It needs your birth time.
+12. Type a name under **Save as** to keep a chart's details in this browser. Saved charts appear at the top of each form, where **Use** fills it in and draws it, and **Forget** removes it. They're stored only in your browser's local storage and never sent anywhere.
 
 ## API
 
@@ -110,6 +111,7 @@ The OpenAPI document is at [`/api/v1/openapi.json`](https://aster.myles.garden/a
 | `POST /api/v1/chart`        | Takes a date, local time, latitude, longitude, time zone, house system, aspect settings and zodiac; returns positions, houses, aspects and a share link. |
 | `POST /api/v1/transits`     | Sets the sky at a moment, by default now, against a natal chart, with when each transit comes into orb, is exact and leaves orb.                         |
 | `POST /api/v1/progressions` | Progresses a natal chart to a date, by default today, and sets it against the natal chart.                                                               |
+| `POST /api/v1/solar-arc`    | Directs every natal point by the solar arc to a date, by default today, and sets it against the natal chart.                                             |
 | `POST /api/v1/solar-return` | Finds the chart for the moment the Sun returns to its natal position in a year, cast at the birthplace or another place.                                 |
 | `POST /api/v1/lunar-return` | Finds the chart for the latest return of the Moon to its natal position by a date, cast at the birthplace or another place.                              |
 | `POST /api/v1/synastry`     | Compares two people's charts: the aspects between them, and each person's bodies in the other's houses.                                                  |

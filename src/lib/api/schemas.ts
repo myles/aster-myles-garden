@@ -556,6 +556,69 @@ export const progressionsSchemaV1 = z
 
 export type ProgressionsV1 = z.infer<typeof progressionsSchemaV1>;
 
+export const solarArcRequestSchemaV1 = z
+  .strictObject({
+    natal: chartRequestSchemaV1,
+    date: z.iso
+      .date()
+      .optional()
+      .meta({
+        description:
+          "The date to direct the chart to, from the birth date on. " +
+          "Leave it out for today, in UTC.",
+        examples: ["2026-11-18"],
+      }),
+  })
+  .meta({
+    id: "SolarArcRequest",
+    description: "A natal chart, and the date to direct it to.",
+  });
+
+export type SolarArcRequestV1 = z.infer<typeof solarArcRequestSchemaV1>;
+
+export const solarArcSchemaV1 = z
+  .strictObject({
+    natal: chartSchemaV1,
+    date: z.iso.date().meta({ description: "The date directed to." }),
+    arcDegrees: z.number().meta({
+      description:
+        "How far every point has moved, in degrees: the progressed " +
+        "Sun's travel since birth, about a degree a year.",
+      examples: [36.2],
+    }),
+    maxOrbDegrees: z.number().meta({
+      description:
+        "The widest orb a directed aspect is found within, whatever the " +
+        "natal chart's orb size.",
+      examples: [1],
+    }),
+    bodies: z.array(placedBodySchemaV1).meta({
+      description:
+        "The directed bodies. `house` is the natal house each is in, " +
+        "absent when the natal chart has no birth time.",
+    }),
+    ascendant: angleSchemaV1.optional().meta({
+      description: "The directed ascendant. Absent without a birth time.",
+    }),
+    midheaven: angleSchemaV1.optional().meta({
+      description: "The directed midheaven. Absent without a birth time.",
+    }),
+    aspects: z.array(aspectSchemaV1).meta({
+      description:
+        "Aspects from the natal bodies (`first`) to the directed ones " +
+        "(`second`).",
+    }),
+    shareUrl: shareUrlSchema("the solar arc directions"),
+  })
+  .meta({
+    id: "SolarArc",
+    description:
+      "Solar arc directions: every natal point moved on by the " +
+      "progressed Sun's arc.",
+  });
+
+export type SolarArcV1 = z.infer<typeof solarArcSchemaV1>;
+
 const returnPlaceField = placeRequestSchemaV1.optional().meta({
   description: "Where the return is cast. Leave it out for the birthplace.",
 });

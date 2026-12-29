@@ -6,6 +6,7 @@ import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
 import type { LunarReturn } from "@/lib/charts/lunar-return";
 import type { Progressions } from "@/lib/charts/progressions";
+import type { SolarArc } from "@/lib/charts/solar-arc";
 import type { SolarReturn } from "@/lib/charts/solar-return";
 import type { Synastry } from "@/lib/charts/synastry";
 import type { Transits } from "@/lib/charts/transits";
@@ -17,6 +18,7 @@ import {
   buildComparisonCsv,
   buildCompositeCsv,
   buildProgressionsCsv,
+  buildSolarArcCsv,
   buildTransitsCsv,
   buildReturnCsv,
 } from "@/lib/downloads/csv";
@@ -52,6 +54,7 @@ export enum SubjectKind {
   Composite = "composite",
   Transits = "transits",
   Progressions = "progressions",
+  SolarArc = "solarArc",
   SolarReturn = "solarReturn",
   LunarReturn = "lunarReturn",
 }
@@ -63,6 +66,7 @@ export type ExportSubject =
   | { kind: SubjectKind.Composite; composite: Composite }
   | { kind: SubjectKind.Transits; transits: Transits }
   | { kind: SubjectKind.Progressions; progressions: Progressions }
+  | { kind: SubjectKind.SolarArc; solarArc: SolarArc }
   | {
       kind: SubjectKind.SolarReturn;
       solarReturn: SolarReturn;
@@ -136,6 +140,8 @@ function buildCsv(subject: ExportSubject): string {
       return buildTransitsCsv(subject.transits);
     case SubjectKind.Progressions:
       return buildProgressionsCsv(subject.progressions);
+    case SubjectKind.SolarArc:
+      return buildSolarArcCsv(subject.solarArc);
     case SubjectKind.SolarReturn:
       return buildReturnCsv(
         subject.solarReturn,
@@ -313,6 +319,7 @@ function downloadBlob(blob: Blob, filename: string): void {
  * - composite → the comparison's name, then "-composite"
  * - transits → "aster-london-2000-01-01-1200-transits-2026-11-13-2000-utc"
  * - progressions → "aster-london-2000-01-01-1200-progressed-2026-11-14"
+ * - solar arc → "aster-london-2000-01-01-1200-solar-arc-2026-11-14"
  * - solar return → "aster-london-2000-01-01-1200-solar-return-2026"
  * - lunar return → "aster-london-2000-01-01-1200-lunar-return-2026-12-03",
  *   dated where it's cast
@@ -339,6 +346,11 @@ function describeSubject(subject: ExportSubject): string {
       return (
         `${describeChart(subject.progressions.natal)}-progressed-` +
         formatDateValue(subject.progressions.forDate)
+      );
+    case SubjectKind.SolarArc:
+      return (
+        `${describeChart(subject.solarArc.natal)}-solar-arc-` +
+        formatDateValue(subject.solarArc.forDate)
       );
     case SubjectKind.SolarReturn:
       return (

@@ -7,6 +7,7 @@ export enum Panel {
   Comparison = "comparison",
   Transits = "transits",
   Progressions = "progressions",
+  SolarArc = "solarArc",
   SolarReturn = "solarReturn",
   LunarReturn = "lunarReturn",
 }

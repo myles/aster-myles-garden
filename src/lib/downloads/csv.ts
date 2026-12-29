@@ -5,6 +5,7 @@ import type { HouseOverlay } from "@/lib/astrology/houses";
 import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
 import type { Progressions } from "@/lib/charts/progressions";
+import type { SolarArc } from "@/lib/charts/solar-arc";
 import type { TimedAspect, Transits } from "@/lib/charts/transits";
 
 import {
@@ -57,6 +58,9 @@ const PROGRESSED_ASPECT_HEADINGS: Row = [
 
 const NO_TRANSITS_TEXT = "No transits within orb.";
 const NO_PROGRESSIONS_TEXT = "No progressions within orb.";
+const NO_DIRECTIONS_TEXT = "No directions within orb.";
+
+const DIRECTED_ASPECT_HEADINGS: Row = ["Directed", "Aspect", "Natal", "Orb"];
 
 /** Fields holding a comma, quote or line break must be quoted. */
 const NEEDS_QUOTES_PATTERN = /[",\r\n]/;
@@ -141,6 +145,22 @@ export function buildProgressionsCsv(progressions: Progressions): string {
       title: "Progressions to your chart",
       headings: PROGRESSED_ASPECT_HEADINGS,
       rows: buildTransitRows(progressions.aspects, NO_PROGRESSIONS_TEXT),
+    },
+  ]);
+}
+
+/** Solar arc directions: laid out as progressions are. */
+export function buildSolarArcCsv(solarArc: SolarArc): string {
+  return layOutSideBySide([
+    buildPositionsTable(
+      "Directed positions",
+      { bodies: solarArc.bodies, houses: undefined },
+      { heading: "Your house", houses: solarArc.inNatalHouses },
+    ),
+    {
+      title: "Directions to your chart",
+      headings: DIRECTED_ASPECT_HEADINGS,
+      rows: buildTransitRows(solarArc.aspects, NO_DIRECTIONS_TEXT),
     },
   ]);
 }

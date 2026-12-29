@@ -1,5 +1,6 @@
 <!-- What can be added to your chart once it's drawn: someone else's chart,
-     transits, progressions, or a solar or lunar return. -->
+     transits, progressions, solar arc directions, or a solar or lunar
+     return. -->
 <script lang="ts">
   import Button from "@/components/ui/Button.svelte";
 
@@ -7,12 +8,14 @@
     onCompare,
     onTransits,
     onProgressions,
+    onSolarArc,
     onSolarReturn,
     onLunarReturn,
   }: {
     onCompare: () => void;
     onTransits: () => void;
     onProgressions: () => void;
+    onSolarArc: () => void;
     onSolarReturn: () => void;
     onLunarReturn: () => void;
   } = $props();
@@ -24,6 +27,9 @@
   </Button>
   <Button variant="action" onclick={onTransits}>See transits</Button>
   <Button variant="action" onclick={onProgressions}>See progressions</Button>
+  <Button variant="action" onclick={onSolarArc}>
+    See solar arc directions
+  </Button>
   <Button variant="action" onclick={onSolarReturn}>See solar return</Button>
   <Button variant="action" onclick={onLunarReturn}>See lunar return</Button>
 </div>

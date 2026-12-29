@@ -66,6 +66,7 @@ const LUNAR_RETURN_PARAM = "lunarReturn";
 // Shared by solar and lunar returns, as their place is.
 const RETURN_STYLE_PARAM = "returnStyle";
 const PROGRESSIONS_PARAM = "progressed";
+const SOLAR_ARC_PARAM = "solarArc";
 
 /** A solar return's year: 1 CE onwards. */
 const YEAR_PATTERN = /^[1-9]\d{0,3}$/;
@@ -111,6 +112,8 @@ export type SharedDetails = SharedPerson & {
   transitsAt?: Date;
   /** The date progressed to, when the link is for progressions. */
   progressionsForDate?: LocalDate;
+  /** The date directed to, when the link is for solar arc directions. */
+  solarArcForDate?: LocalDate;
   /** When the link is for a solar return. No place means the birthplace. */
   solarReturn?: {
     year: number;
@@ -138,6 +141,7 @@ export type ShareAddition = {
   comparisonStyle?: ComparisonStyle;
   transitsAt?: Date;
   progressionsForDate?: LocalDate;
+  solarArcForDate?: LocalDate;
   solarReturn?: { year: number; place: Place; style?: ReturnStyle };
   /** The date names the return in effect then, where it's cast. */
   lunarReturn?: { date: LocalDate; place: Place; style?: ReturnStyle };
@@ -186,6 +190,7 @@ export function buildShareUrl(
     comparisonStyle,
     transitsAt,
     progressionsForDate,
+    solarArcForDate,
     solarReturn,
     lunarReturn,
   }: ShareAddition = {},
@@ -226,6 +231,9 @@ export function buildShareUrl(
   if (progressionsForDate) {
     params.set(PROGRESSIONS_PARAM, formatDateValue(progressionsForDate));
   }
+  if (solarArcForDate) {
+    params.set(SOLAR_ARC_PARAM, formatDateValue(solarArcForDate));
+  }
 
   // ":" and "/" are safe in a hash; leaving them bare keeps "12:00" and
   // "America/Toronto" readable.
@@ -265,7 +273,16 @@ export function parseShareHash(hash: string): SharedDetails | undefined {
   const comparedWith = readPerson(params, SECOND_PERSON);
   const comparisonStyle = readComparisonStyle(params, comparedWith);
   const transitsAt = readTransitsAt(params);
-  const progressionsForDate = readProgressionsForDate(params);
+  const progressionsForDate = readDate(
+    params,
+    PROGRESSIONS_PARAM,
+    "The link's progressed date",
+  );
+  const solarArcForDate = readDate(
+    params,
+    SOLAR_ARC_PARAM,
+    "The link's solar arc date",
+  );
   const solarReturn = readSolarReturn(params);
   const lunarReturn = readLunarReturn(params);
   if (!solarReturn && !lunarReturn) {
@@ -276,13 +293,14 @@ export function parseShareHash(hash: string): SharedDetails | undefined {
     comparedWith,
     transitsAt,
     progressionsForDate,
+    solarArcForDate,
     solarReturn,
     lunarReturn,
   ].filter(Boolean);
   if (additions.length > 1) {
     throw new Error(
       "The link can show only one of a comparison, transits, progressions, " +
-        "a solar return or a lunar return.",
+        "solar arc directions, a solar return or a lunar return.",
     );
   }
 
@@ -297,6 +315,7 @@ export function parseShareHash(hash: string): SharedDetails | undefined {
     comparisonStyle,
     transitsAt,
     progressionsForDate,
+    solarArcForDate,
     solarReturn,
     lunarReturn,
   };
@@ -492,11 +511,13 @@ function readTransitsAt(params: URLSearchParams): Date | undefined {
   }
 }
 
-/** Undefined when the link isn't for progressions. */
-function readProgressionsForDate(
+/** A date param, such as progressions'; undefined when it's absent. */
+function readDate(
   params: URLSearchParams,
+  name: string,
+  subject: string,
 ): LocalDate | undefined {
-  const value = params.get(PROGRESSIONS_PARAM);
+  const value = params.get(name);
   if (value === null) {
     return undefined;
   }
@@ -504,9 +525,7 @@ function readProgressionsForDate(
   try {
     return parseLocalDate(value);
   } catch (cause) {
-    throw new Error(`The link's progressed date isn't valid: "${value}".`, {
-      cause,
-    });
+    throw new Error(`${subject} isn't valid: "${value}".`, { cause });
   }
 }
 
