@@ -17,6 +17,10 @@
     describeHouseFallback,
     HOUSE_SYSTEM_NAMES,
   } from "@/lib/astrology/houses";
+  import {
+    findChartMoonPhase,
+    formatMoonPhase,
+  } from "@/lib/astrology/moon-phase";
   import { formatPlace } from "@/lib/places";
 
   let { chart }: { chart: Chart } = $props();
@@ -40,6 +44,8 @@
         ].join(" · ")
       : [formatBirthDate(chart), "Time unknown", coordinates].join(" · "),
   );
+
+  const moonPhase = $derived(findChartMoonPhase(chart.bodies));
 
   const fallbackNote = $derived(
     chart.houses && usesFallbackHouses(chart)
@@ -76,6 +82,15 @@
   {/if}
 
   <ChartWheel {chart} bind:svg={wheel} />
+
+  {#if moonPhase}
+    <p class="-mt-2 mb-6 text-center text-sm">
+      Moon phase at birth: {formatMoonPhase(
+        moonPhase,
+        chart.details.time !== undefined,
+      )}.
+    </p>
+  {/if}
 
   <div class="grid gap-8 xl:grid-cols-2">
     <PositionsTable {chart} title="Positions" />
