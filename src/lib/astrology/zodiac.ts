@@ -3,18 +3,18 @@ export const DEGREES_PER_SIGN = 30;
 const MINUTES_PER_DEGREE = 60;
 
 export const SIGNS = [
-  { name: "Aries", glyph: "♈︎", element: "fire" },
-  { name: "Taurus", glyph: "♉︎", element: "earth" },
-  { name: "Gemini", glyph: "♊︎", element: "air" },
-  { name: "Cancer", glyph: "♋︎", element: "water" },
-  { name: "Leo", glyph: "♌︎", element: "fire" },
-  { name: "Virgo", glyph: "♍︎", element: "earth" },
-  { name: "Libra", glyph: "♎︎", element: "air" },
-  { name: "Scorpio", glyph: "♏︎", element: "water" },
-  { name: "Sagittarius", glyph: "♐︎", element: "fire" },
-  { name: "Capricorn", glyph: "♑︎", element: "earth" },
-  { name: "Aquarius", glyph: "♒︎", element: "air" },
-  { name: "Pisces", glyph: "♓︎", element: "water" },
+  { name: "Aries", glyph: "♈︎", element: "fire", modality: "cardinal" },
+  { name: "Taurus", glyph: "♉︎", element: "earth", modality: "fixed" },
+  { name: "Gemini", glyph: "♊︎", element: "air", modality: "mutable" },
+  { name: "Cancer", glyph: "♋︎", element: "water", modality: "cardinal" },
+  { name: "Leo", glyph: "♌︎", element: "fire", modality: "fixed" },
+  { name: "Virgo", glyph: "♍︎", element: "earth", modality: "mutable" },
+  { name: "Libra", glyph: "♎︎", element: "air", modality: "cardinal" },
+  { name: "Scorpio", glyph: "♏︎", element: "water", modality: "fixed" },
+  { name: "Sagittarius", glyph: "♐︎", element: "fire", modality: "mutable" },
+  { name: "Capricorn", glyph: "♑︎", element: "earth", modality: "cardinal" },
+  { name: "Aquarius", glyph: "♒︎", element: "air", modality: "fixed" },
+  { name: "Pisces", glyph: "♓︎", element: "water", modality: "mutable" },
 ] as const;
 
 export type Sign = (typeof SIGNS)[number];

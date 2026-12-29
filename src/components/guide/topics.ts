@@ -14,6 +14,7 @@ export enum GuideTopic {
   Wheel = "chart/wheel",
   Positions = "chart/positions",
   AspectsTable = "chart/aspects-table",
+  Balance = "chart/balance",
   Comparison = "chart-types/comparison",
   Composite = "chart-types/composite",
   Transits = "chart-types/transits",

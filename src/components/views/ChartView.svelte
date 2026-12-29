@@ -2,6 +2,7 @@
   import Callout from "@/components/ui/Callout.svelte";
   import ZodiacNote from "@/components/chart/ZodiacNote.svelte";
   import AspectTable from "@/components/chart/AspectTable.svelte";
+  import BalanceTable from "@/components/chart/BalanceTable.svelte";
   import ChartDownloads from "@/components/chart/ChartDownloads.svelte";
   import ChartShare from "@/components/chart/ChartShare.svelte";
   import ChartWheel from "@/components/chart/ChartWheel.svelte";
@@ -99,6 +100,8 @@
       aspects={chart.aspects}
       settings={chart.details.aspectSettings}
     />
+
+    <BalanceTable bodies={chart.bodies} />
   </div>
 
   <div class="border-rule mt-10 grid gap-8 border-t pt-5 sm:grid-cols-2">
