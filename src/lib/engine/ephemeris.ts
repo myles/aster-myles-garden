@@ -7,8 +7,8 @@ import { SwissEphemeris } from "@swisseph/browser";
 import DEFAULT_WASM_URL from "@swisseph/browser/dist/swisseph.wasm?url";
 
 import type { Ayanamsa } from "@/lib/astrology/ayanamsa";
+import type { Body, EphemerisBody } from "@/lib/astrology/bodies";
 
-import { Body } from "@/lib/astrology/bodies";
 import { HOUSE_COUNT, type HouseSystem } from "@/lib/astrology/houses";
 import {
   calculateEveryBody,
@@ -38,6 +38,11 @@ export type HousePositions = {
   ascendant: number;
   midheaven: number;
   /**
+   * Where the prime vertical meets the ecliptic in the west, which the
+   * engine casts with the houses.
+   */
+  vertex: number;
+  /**
    * The system the cusps were cast with: Porphyry, inside the polar
    * circles, when the one asked for can't be cast there.
    */
@@ -51,7 +56,7 @@ export type HousePositions = {
 export type Ephemeris = {
   calculateBodies(julianDay: number): BodyPosition[];
   /** One body's position: the same as its entry in calculateBodies. */
-  calculateBody(julianDay: number, body: Body): BodyPosition;
+  calculateBody(julianDay: number, body: EphemerisBody): BodyPosition;
   /**
    * How far the sidereal zodiac lags the tropical at a Julian day (UT),
    * in degrees, by an ayanamsa's reckoning.
@@ -107,7 +112,10 @@ export function calculateBodies(julianDay: number): BodyPosition[] {
  * One body's position, for searches that follow a single body through
  * many moments and would waste the rest of calculateBodies' work.
  */
-export function calculateBody(julianDay: number, body: Body): BodyPosition {
+export function calculateBody(
+  julianDay: number,
+  body: EphemerisBody,
+): BodyPosition {
   _assertLoaded();
 
   return calculateOneBody(body, (sweBody) =>
@@ -194,6 +202,7 @@ function _castHouses(
     cusps: houses.cusps.slice(1, HOUSE_COUNT + 1),
     ascendant: houses.ascendant,
     midheaven: houses.mc,
+    vertex: houses.vertex,
     houseSystem,
   };
 }

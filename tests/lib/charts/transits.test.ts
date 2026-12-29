@@ -8,7 +8,7 @@ import {
   AspectType,
   DEFAULT_ASPECT_SETTINGS,
 } from "@/lib/astrology/aspects";
-import { Body } from "@/lib/astrology/bodies";
+import { Body, EPHEMERIS_BODIES } from "@/lib/astrology/bodies";
 import { HouseSystem } from "@/lib/astrology/houses";
 import { createChart, type Chart } from "@/lib/charts/chart";
 import { createTransits, TRANSIT_MAX_ORB_DEGREES } from "@/lib/charts/transits";
@@ -54,7 +54,8 @@ describe("createTransits", () => {
 
     expect(transits.natal).toBe(natal);
     expect(transits.at).toBe(at);
-    expect(transits.bodies).toHaveLength(natal.bodies.length);
+    // The sky at a moment has no houses, so no house points.
+    expect(transits.bodies).toHaveLength(EPHEMERIS_BODIES.length);
     for (const body of transits.bodies) {
       expect(body.house).toBeUndefined();
       expect(body.isRetrograde).toBe(body.speed < 0);

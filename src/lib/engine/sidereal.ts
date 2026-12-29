@@ -70,6 +70,7 @@ function toSiderealHouses(
 ): HousePositions {
   const ascendant = normalizeDegrees(houses.ascendant - shift);
   const midheaven = normalizeDegrees(houses.midheaven - shift);
+  const vertex = normalizeDegrees(houses.vertex - shift);
 
   if (houses.houseSystem === HouseSystem.WholeSign) {
     const firstCusp =
@@ -78,6 +79,7 @@ function toSiderealHouses(
       ...houses,
       ascendant,
       midheaven,
+      vertex,
       cusps: houses.cusps.map((_, i) =>
         normalizeDegrees(firstCusp + i * DEGREES_PER_SIGN),
       ),
@@ -88,6 +90,7 @@ function toSiderealHouses(
     ...houses,
     ascendant,
     midheaven,
+    vertex,
     cusps: houses.cusps.map((cusp) => normalizeDegrees(cusp - shift)),
   };
 }

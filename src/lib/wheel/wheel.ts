@@ -66,6 +66,8 @@ const SPREAD_ITERATIONS = 60;
 
 const COORDINATE_DECIMALS = 2;
 
+const LETTERED_GLYPH_PATTERN = /^[A-Za-z]+$/;
+
 const WHEEL_TITLE_ID = "wheel-title";
 const WHEEL_DESCRIPTION_ID = "wheel-description";
 const WHEEL_TITLE = "Natal chart wheel";
@@ -444,7 +446,10 @@ function measureBody(
     {
       at: project(displayLongitude, ascendant, ring.glyphRadius),
       text: info.glyph,
-      className: "wheel-body-glyph",
+      // A point with no symbol, such as the Vertex's "Vx", is lettered.
+      className: LETTERED_GLYPH_PATTERN.test(info.glyph)
+        ? "wheel-body-glyph wheel-body-glyph--lettered"
+        : "wheel-body-glyph",
     },
     {
       at: project(displayLongitude, ascendant, ring.degreeRadius),

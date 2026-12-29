@@ -46,6 +46,7 @@ function castHouses(
     cusps: houses.cusps.slice(1, HOUSE_COUNT + 1),
     ascendant: houses.ascendant,
     midheaven: houses.mc,
+    vertex: houses.vertex,
     houseSystem,
   };
 }

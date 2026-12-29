@@ -39,6 +39,7 @@ const FAKE: Ephemeris = {
     cusps: Array.from({ length: 12 }, (_, i) => 5 + i * 30),
     ascendant: 5,
     midheaven: 275,
+    vertex: 185,
     houseSystem,
   }),
 };
@@ -78,6 +79,7 @@ describe("inZodiac", () => {
 
     expect(houses.ascendant).toBe(341);
     expect(houses.midheaven).toBe(251);
+    expect(houses.vertex).toBe(161);
     expect(houses.cusps[0]).toBe(341);
     expect(houses.cusps[1]).toBe(11);
   });
@@ -141,7 +143,7 @@ describe("sidereal positions against the engine's own", () => {
     [Planet.Sun, Body.Sun],
     [Planet.Moon, Body.Moon],
     [Planet.Pluto, Body.Pluto],
-  ])("matches the engine's sidereal %s", (planet, body) => {
+  ] as const)("matches the engine's sidereal %s", (planet, body) => {
     setSiderealMode(SiderealMode.Lahiri);
     const engine = calculatePosition(
       J2000_JULIAN_DAY,

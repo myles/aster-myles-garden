@@ -12,6 +12,8 @@ export enum Body {
   NorthNode = "northNode",
   SouthNode = "southNode",
   Lilith = "lilith",
+  PartOfFortune = "partOfFortune",
+  Vertex = "vertex",
 }
 
 export enum BodyKind {
@@ -48,6 +50,28 @@ export const BODY_INFO: Record<Body, BodyInfo> = {
     kind: BodyKind.Point,
   },
   [Body.Lilith]: { name: "Lilith", glyph: "⚸︎", kind: BodyKind.Point },
+  [Body.PartOfFortune]: {
+    name: "Part of Fortune",
+    glyph: "⊗︎",
+    kind: BodyKind.Point,
+  },
+  [Body.Vertex]: { name: "Vertex", glyph: "Vx", kind: BodyKind.Point },
 };
 
 export const BODIES = Object.values(Body);
+
+/**
+ * Points found from the houses, so only in a chart with a birth time.
+ * The ephemeris doesn't give them; the chart service works them out.
+ */
+export const HOUSE_POINTS = [Body.PartOfFortune, Body.Vertex] as const;
+
+export type HousePoint = (typeof HOUSE_POINTS)[number];
+
+/** Bodies the ephemeris gives at any moment. */
+export type EphemerisBody = Exclude<Body, HousePoint>;
+
+export const EPHEMERIS_BODIES = BODIES.filter(
+  (body): body is EphemerisBody =>
+    !(HOUSE_POINTS as readonly Body[]).includes(body),
+);

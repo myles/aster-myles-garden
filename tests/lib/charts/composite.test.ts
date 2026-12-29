@@ -164,6 +164,16 @@ describe("createComposite", () => {
     expect(composite.bodies.every((placed) => !placed.house)).toBe(true);
   });
 
+  it("keeps only the bodies both charts have", () => {
+    const timeless = createChart({ ...THEIRS, time: undefined });
+    const bodies = createComposite(yours, timeless).bodies.map(
+      (placed) => placed.body,
+    );
+
+    expect(bodies).toEqual(timeless.bodies.map((placed) => placed.body));
+    expect(bodies).not.toContain(Body.Vertex);
+  });
+
   it("falls back to Porphyry inside the polar circles", () => {
     const composite = createComposite(
       createChart({ ...YOURS, place: TROMSO }),

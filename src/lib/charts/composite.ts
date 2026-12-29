@@ -62,8 +62,12 @@ export function createComposite(
     second,
     inZodiac(ephemeris, first.details.ayanamsa),
   );
-  const bodies = first.bodies.map((placed, index) => {
-    const other = second.bodies[index];
+  // Only bodies both charts have: the house points need both birth times.
+  const pairs = first.bodies.flatMap((placed) => {
+    const other = second.bodies.find((body) => body.body === placed.body);
+    return other ? [{ placed, other }] : [];
+  });
+  const bodies = pairs.map(({ placed, other }) => {
     const longitude = findMidpoint(placed.longitude, other.longitude);
 
     return {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { Body } from "@/lib/astrology/bodies";
+import { Body, EPHEMERIS_BODIES } from "@/lib/astrology/bodies";
 import { HouseSystem } from "@/lib/astrology/houses";
 import { browserEphemeris, loadEphemeris } from "@/lib/engine/ephemeris";
 import { nodeEphemeris } from "@/lib/server/ephemeris";
@@ -31,7 +31,7 @@ describe("nodeEphemeris.calculateBodies", () => {
       .calculateBodies(J2000_JULIAN_DAY)
       .map((position) => position.body);
 
-    expect(bodies).toEqual(Object.values(Body));
+    expect(bodies).toEqual(EPHEMERIS_BODIES);
   });
 
   it("places the Sun at J2000.0", () => {
@@ -69,7 +69,7 @@ describe("nodeEphemeris.calculateBodies", () => {
 });
 
 describe("nodeEphemeris.calculateBody", () => {
-  it.each(Object.values(Body))("matches calculateBodies for %s", (body) => {
+  it.each(EPHEMERIS_BODIES)("matches calculateBodies for %s", (body) => {
     const all = nodeEphemeris.calculateBodies(LATER_JULIAN_DAY);
 
     expect(nodeEphemeris.calculateBody(LATER_JULIAN_DAY, body)).toEqual(

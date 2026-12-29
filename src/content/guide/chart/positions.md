@@ -15,3 +15,8 @@ The **ascendant** is the point of the zodiac rising on the eastern horizon. The 
 The **chart ruler** is the traditional ruler of the sign on the ascendant, so it needs a birth time. Where modern astrology gives that sign to an outer planet, as it gives Scorpio to Pluto, the table says so.
 
 Besides the planets, the table shows three points: the **North and South Nodes**, where the Moon's path crosses the Sun's, and **Lilith**, the point of the Moon's orbit farthest from Earth.
+
+With a birth time, it shows two more, worked out from the houses:
+
+- The **Part of Fortune** is as far from the ascendant as the Moon is from the Sun: the ascendant plus the Moon less the Sun. In a night chart, with the Sun below the horizon, it's reversed: the ascendant plus the Sun less the Moon.
+- The **Vertex** is where the ecliptic crosses the prime vertical in the west: the great circle through the points due east and due west and the point overhead.
