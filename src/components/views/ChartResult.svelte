@@ -4,6 +4,7 @@
   import ChartView from "@/components/views/ChartView.svelte";
   import ComparisonView from "@/components/views/ComparisonView.svelte";
   import CompositeView from "@/components/views/CompositeView.svelte";
+  import DavisonView from "@/components/views/DavisonView.svelte";
   import LunarReturnView from "@/components/views/LunarReturnView.svelte";
   import ProgressionView from "@/components/views/ProgressionView.svelte";
   import SolarArcView from "@/components/views/SolarArcView.svelte";
@@ -11,6 +12,7 @@
   import TransitView from "@/components/views/TransitView.svelte";
   import type { Chart } from "@/lib/charts/chart";
   import type { Composite } from "@/lib/charts/composite";
+  import type { Davison } from "@/lib/charts/davison";
   import type { LunarReturn } from "@/lib/charts/lunar-return";
   import type { Progressions } from "@/lib/charts/progressions";
   import type { SolarArc } from "@/lib/charts/solar-arc";
@@ -23,6 +25,7 @@
   let {
     chart,
     composite,
+    davison,
     synastry,
     transits,
     progressions,
@@ -35,6 +38,7 @@
   }: {
     chart?: Chart;
     composite?: Composite;
+    davison?: Davison;
     synastry?: Synastry;
     transits?: Transits;
     progressions?: Progressions;
@@ -50,6 +54,8 @@
 
 {#if composite}
   <CompositeView {composite} />
+{:else if davison}
+  <DavisonView {davison} />
 {:else if synastry}
   <ComparisonView {synastry} />
 {:else if transits}

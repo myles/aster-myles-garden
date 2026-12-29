@@ -13,6 +13,7 @@ import {
   buildChartCsv,
   buildComparisonCsv,
   buildCompositeCsv,
+  buildDavisonCsv,
   buildProgressionsCsv,
   buildSolarArcCsv,
   buildTransitsCsv,
@@ -127,6 +128,16 @@ describe("buildCompositeCsv", () => {
     expect(lines[0]).toBe("Composite positions,,,,Aspects,,");
     expect(lines[1]).toBe("Body,Position,House,,Pair,Aspect,Orb");
     expect(lines[2]).toMatch(/,,No major aspects within orb\.,,$/);
+  });
+});
+
+describe("buildDavisonCsv", () => {
+  it("lays out the Davison chart's positions and aspects", () => {
+    const davison = { first: CHART, second: CHART, chart: CHART };
+    const lines = parseLines(buildDavisonCsv(davison));
+
+    expect(lines[0]).toBe("Davison positions,,,,Aspects,,");
+    expect(lines[1]).toBe("Body,Position,House,,Pair,Aspect,Orb");
   });
 });
 

@@ -4,6 +4,7 @@ import {
   buildOpenApiDocument,
   CHART_PATH,
   COMPOSITE_PATH,
+  DAVISON_PATH,
   LUNAR_RETURN_PATH,
   PLACES_PATH,
   PROGRESSIONS_PATH,
@@ -26,6 +27,7 @@ describe("buildOpenApiDocument", () => {
       LUNAR_RETURN_PATH,
       SYNASTRY_PATH,
       COMPOSITE_PATH,
+      DAVISON_PATH,
       PLACES_PATH,
     ]);
     expect(document.paths?.[PLACES_PATH]?.get?.operationId).toBe(
@@ -42,6 +44,7 @@ describe("buildOpenApiDocument", () => {
     [LUNAR_RETURN_PATH, "createLunarReturn"],
     [SYNASTRY_PATH, "createSynastry"],
     [COMPOSITE_PATH, "createComposite"],
+    [DAVISON_PATH, "createDavison"],
   ])("describes POST %s as %s", (path, operationId) => {
     const post = document.paths?.[path]?.post;
 
@@ -66,6 +69,7 @@ describe("buildOpenApiDocument", () => {
         "Chart",
         "ComparisonRequest",
         "Composite",
+        "Davison",
         "LunarReturn",
         "Person",
         "PlaceRequest",

@@ -502,6 +502,34 @@ export const compositeSchemaV1 = z
 
 export type CompositeV1 = z.infer<typeof compositeSchemaV1>;
 
+export const davisonSchemaV1 = z
+  .strictObject({
+    first: chartSchemaV1,
+    second: chartSchemaV1,
+    chart: chartSchemaV1,
+    latitude: z.number().meta({
+      description: "The midpoint place: the mean of the two latitudes.",
+      examples: [47.6075],
+    }),
+    longitude: z.number().meta({
+      description:
+        "The midpoint place: halfway between the two longitudes, the " +
+        "shorter way round.",
+      examples: [-39.7622],
+    }),
+    shareUrl: shareUrlSchema("the Davison chart"),
+  })
+  .meta({
+    id: "Davison",
+    description:
+      "One chart for a relationship, cast for the midpoint in time and " +
+      "place between two births. `chart` is cast for the moment halfway " +
+      "between them, with the first chart's settings: its `bornAt` is " +
+      "that moment. It has houses only when both birth times are known.",
+  });
+
+export type DavisonV1 = z.infer<typeof davisonSchemaV1>;
+
 export const progressionsRequestSchemaV1 = z
   .strictObject({
     natal: chartRequestSchemaV1,

@@ -2,6 +2,7 @@
 
 import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
+import type { Davison } from "@/lib/charts/davison";
 import type { LunarReturn } from "@/lib/charts/lunar-return";
 import type { Progressions } from "@/lib/charts/progressions";
 import type { SolarArc } from "@/lib/charts/solar-arc";
@@ -183,6 +184,29 @@ export const COMPOSITE: Composite = {
   })),
   houses: CHART.houses,
   aspects: CHART.aspects,
+};
+
+/**
+ * Your chart with itself: the midpoint moment and place are its own, but
+ * cast in UTC at a place named by its coordinates, as a Davison is.
+ */
+export const DAVISON: Davison = {
+  first: CHART,
+  second: CHART,
+  chart: {
+    ...CHART,
+    details: {
+      ...CHART.details,
+      place: {
+        name: "51.51° N, 0.13° W",
+        region: "",
+        country: "",
+        latitude: 51.5085,
+        longitude: -0.1257,
+        timeZone: "UTC",
+      },
+    },
+  },
 };
 
 /** Your chart standing in for its own return, which only the year marks. */

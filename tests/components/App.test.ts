@@ -13,6 +13,7 @@ import { Ayanamsa } from "@/lib/astrology/ayanamsa";
 import { HouseSystem } from "@/lib/astrology/houses";
 import { createChart, loadChartEngine } from "@/lib/charts/chart";
 import { createComposite } from "@/lib/charts/composite";
+import { createDavison } from "@/lib/charts/davison";
 import { createLunarReturn } from "@/lib/charts/lunar-return";
 import { createProgressions } from "@/lib/charts/progressions";
 import {
@@ -33,6 +34,7 @@ import {
   CHART,
   CHART_WITHOUT_TIME,
   COMPOSITE,
+  DAVISON,
   LUNAR_RETURN,
   PROGRESSIONS,
   SOLAR_RETURN,
@@ -68,6 +70,11 @@ vi.mock("@/lib/charts/progressions", async (importOriginal) => ({
 vi.mock("@/lib/charts/composite", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/charts/composite")>()),
   createComposite: vi.fn(),
+}));
+
+vi.mock("@/lib/charts/davison", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/charts/davison")>()),
+  createDavison: vi.fn(),
 }));
 
 vi.mock("@/lib/charts/solar-return", async (importOriginal) => ({
@@ -551,6 +558,7 @@ describe("App comparing two charts", () => {
     vi.mocked(loadChartEngine).mockReset().mockResolvedValue();
     vi.mocked(createChart).mockReset().mockReturnValue(CHART);
     vi.mocked(createComposite).mockReset().mockReturnValue(COMPOSITE);
+    vi.mocked(createDavison).mockReset().mockReturnValue(DAVISON);
     vi.mocked(loadPlaceIndex).mockReset().mockResolvedValue(PLACE_INDEX);
     Element.prototype.scrollIntoView = vi.fn();
   });
@@ -827,6 +835,50 @@ describe("App comparing two charts", () => {
     ).toBeTruthy();
     expect(
       within(theirForm()).getByLabelText<HTMLInputElement>("Composite").checked,
+    ).toBe(true);
+  });
+
+  it("switches to the Davison chart", async () => {
+    render(App);
+    await compareWithThem();
+
+    await fireEvent.click(within(theirForm()).getByLabelText("Davison"));
+
+    expect(
+      await screen.findByRole("heading", { name: "Davison chart" }),
+    ).toBeTruthy();
+    expect(createDavison).toHaveBeenLastCalledWith(CHART, CHART);
+    expect(createComposite).not.toHaveBeenCalled();
+  });
+
+  it("reports a Davison chart that can't be cast", async () => {
+    vi.mocked(createDavison).mockImplementation(() => {
+      throw new Error("The engine gave up.");
+    });
+    render(App);
+    await compareWithThem();
+
+    await fireEvent.click(within(theirForm()).getByLabelText("Davison"));
+
+    expect(within(theirForm()).getByRole("alert").textContent).toContain(
+      "Couldn't draw the Davison chart: The engine gave up.",
+    );
+  });
+
+  it("opens a Davison chart from a share link", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/#date=2000-01-01&time=12:00&place=2643743" +
+        "&date2=1990-05-15&time2=14:30&place2=6167865&comparison=davison",
+    );
+    render(App);
+
+    expect(
+      await screen.findByRole("heading", { name: "Davison chart" }),
+    ).toBeTruthy();
+    expect(
+      within(theirForm()).getByLabelText<HTMLInputElement>("Davison").checked,
     ).toBe(true);
   });
 

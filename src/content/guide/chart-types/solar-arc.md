@@ -1,6 +1,6 @@
 ---
 title: Solar arc directions
-order: 5
+order: 6
 ---
 
 Solar arc directions move every point in the chart forward by the same amount: how far the progressed Sun has travelled since birth, about a degree for each year of life. At 30, everything has moved on about 30°.

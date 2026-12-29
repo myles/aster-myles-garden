@@ -20,6 +20,7 @@ export enum GuideTopic {
   Balance = "chart/balance",
   Comparison = "chart-types/comparison",
   Composite = "chart-types/composite",
+  Davison = "chart-types/davison",
   Transits = "chart-types/transits",
   Progressions = "chart-types/progressions",
   SolarArc = "chart-types/solar-arc",

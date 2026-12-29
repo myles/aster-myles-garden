@@ -1,6 +1,6 @@
 ---
 title: Progressions
-order: 4
+order: 5
 ---
 
 Secondary progressions move the chart on one day for each year of life: the sky 30 days after birth stands for age 30.

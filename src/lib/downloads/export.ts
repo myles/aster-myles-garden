@@ -4,6 +4,7 @@
 
 import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
+import type { Davison } from "@/lib/charts/davison";
 import type { LunarReturn } from "@/lib/charts/lunar-return";
 import type { Progressions } from "@/lib/charts/progressions";
 import type { SolarArc } from "@/lib/charts/solar-arc";
@@ -17,6 +18,7 @@ import {
   buildChartCsv,
   buildComparisonCsv,
   buildCompositeCsv,
+  buildDavisonCsv,
   buildProgressionsCsv,
   buildSolarArcCsv,
   buildTransitsCsv,
@@ -52,6 +54,7 @@ export enum SubjectKind {
   Chart = "chart",
   Comparison = "comparison",
   Composite = "composite",
+  Davison = "davison",
   Transits = "transits",
   Progressions = "progressions",
   SolarArc = "solarArc",
@@ -64,6 +67,7 @@ export type ExportSubject =
   | { kind: SubjectKind.Chart; chart: Chart }
   | { kind: SubjectKind.Comparison; synastry: Synastry }
   | { kind: SubjectKind.Composite; composite: Composite }
+  | { kind: SubjectKind.Davison; davison: Davison }
   | { kind: SubjectKind.Transits; transits: Transits }
   | { kind: SubjectKind.Progressions; progressions: Progressions }
   | { kind: SubjectKind.SolarArc; solarArc: SolarArc }
@@ -136,6 +140,8 @@ function buildCsv(subject: ExportSubject): string {
       return buildComparisonCsv(subject.synastry);
     case SubjectKind.Composite:
       return buildCompositeCsv(subject.composite);
+    case SubjectKind.Davison:
+      return buildDavisonCsv(subject.davison);
     case SubjectKind.Transits:
       return buildTransitsCsv(subject.transits);
     case SubjectKind.Progressions:
@@ -317,6 +323,7 @@ function downloadBlob(blob: Blob, filename: string): void {
  * - the chart → "aster-london-2000-01-01-1200"
  * - compared → "aster-london-2000-01-01-1200-and-toronto-1990-05-15"
  * - composite → the comparison's name, then "-composite"
+ * - Davison → the comparison's name, then "-davison"
  * - transits → "aster-london-2000-01-01-1200-transits-2026-11-13-2000-utc"
  * - progressions → "aster-london-2000-01-01-1200-progressed-2026-11-14"
  * - solar arc → "aster-london-2000-01-01-1200-solar-arc-2026-11-14"
@@ -337,6 +344,8 @@ function describeSubject(subject: ExportSubject): string {
       return describePair(subject.synastry);
     case SubjectKind.Composite:
       return `${describePair(subject.composite)}-composite`;
+    case SubjectKind.Davison:
+      return `${describePair(subject.davison)}-davison`;
     case SubjectKind.Transits:
       return (
         `${describeChart(subject.transits.natal)}-transits-` +

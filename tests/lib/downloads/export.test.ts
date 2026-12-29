@@ -357,6 +357,17 @@ describe("exportWheel", () => {
     expect(await downloads[0].blob.text()).toContain("Composite positions");
   });
 
+  it("downloads a Davison chart's tables, named after both charts", async () => {
+    const davison = { first: CHART, second: CHART, chart: CHART };
+
+    exportTables({ kind: SubjectKind.Davison, davison });
+
+    expect(downloads[0].filename).toBe(
+      "aster-london-2000-01-01-1200-and-london-2000-01-01-1200-davison.csv",
+    );
+    expect(await downloads[0].blob.text()).toContain("Davison positions");
+  });
+
   it("sizes a bi-wheel's file and backdrop to its wider view", async () => {
     drawBiWheel(svg, {
       inner: CHART,

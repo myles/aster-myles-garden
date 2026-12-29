@@ -335,6 +335,18 @@ describe("share links for a comparison", () => {
     );
   });
 
+  it("asks for the Davison chart when it's shown", () => {
+    const url = buildShareUrl(CHART.details, SITE_URL, {
+      comparedWith: THEIRS,
+      comparisonStyle: ComparisonStyle.Davison,
+    });
+
+    expect(url).toMatch(/&place2=2643743&comparison=davison$/);
+    expect(parseShareHash(new URL(url).hash)?.comparisonStyle).toBe(
+      ComparisonStyle.Davison,
+    );
+  });
+
   it("leaves the bi-wheel, the default, out", () => {
     const url = buildShareUrl(CHART.details, SITE_URL, {
       comparedWith: THEIRS,
