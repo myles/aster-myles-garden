@@ -94,7 +94,7 @@
   {/if}
 
   <div class="grid gap-8 xl:grid-cols-2">
-    <PositionsTable {chart} title="Positions" />
+    <PositionsTable {chart} title="Positions" showDignities />
 
     <AspectTable
       aspects={chart.aspects}
