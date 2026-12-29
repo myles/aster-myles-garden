@@ -12,6 +12,7 @@ A small JSON API runs on a server and calculates the same charts, with the same 
 POST /api/v1/chart
 POST /api/v1/transits
 POST /api/v1/progressions
+POST /api/v1/solar-arc
 POST /api/v1/solar-return
 POST /api/v1/lunar-return
 POST /api/v1/synastry
@@ -66,6 +67,8 @@ It returns the birth moment in UTC, each body's longitude, sign, degree within t
 `at` is an ISO 8601 date and time with a UTC offset or `Z`, to the minute; leave it out for now. It returns the natal chart, the bodies at `at`, each with the natal house it's crossing, and the aspects they make to the natal bodies within 2°. Each aspect's `first` body is natal and its `second` is transiting, and its `timing` gives when it comes into orb (`entersOrb`), every moment it's exact (`exact`, up to three as a planet turns retrograde) and when it leaves orb (`leavesOrb`), searched up to five years either way. The `shareUrl` draws the transits on the site. Positions follow the natal chart's zodiac.
 
 `POST /api/v1/progressions` moves a natal chart on a day for each year of life. It takes `natal` and an optional `date`, `YYYY-MM-DD`, from the birth date on, defaulting to today in UTC. It returns the progressed bodies, each with the natal house it's in, and their aspects to the natal bodies within 1°, natal body `first`.
+
+`POST /api/v1/solar-arc` takes the same body and moves every natal point on by the solar arc, how far the progressed Sun has travelled since birth: about a degree a year. It returns the `arcDegrees`, the directed bodies, each with the natal house it's in, the directed `ascendant` and `midheaven` when the birth time is known, and the aspects they make to the natal bodies within 1°, natal body `first`.
 
 `POST /api/v1/solar-return` finds the chart for the moment the Sun gets back to its natal position. It takes `natal`, which needs a `time`, an optional `year` after the year of birth, defaulting to the return in effect now, and an optional `place`, `{ latitude, longitude, timeZone, placeName }`, defaulting to the birthplace. `POST /api/v1/lunar-return` does the same for the Moon, about every 27 days, with an optional `date` in place of `year`: it finds the latest return by the end of that date where it's cast, defaulting to today there. Both return the natal chart and the return's `chart`, whose `bornAt` is the moment of the return, to the second.
 
@@ -123,7 +126,7 @@ Add `comparison=composite` to show a composite chart instead of the bi-wheel: on
 
 ### Transits
 
-Add `transits` with a moment in UTC, to the minute, as `YYYY-MM-DDTHH:MMZ`. The page then shows that moment's sky against the chart: a bi-wheel with the natal chart inside and the planets at that moment outside, the aspects they make to the natal planets within 2° of exact (or less, for a tighter orb), and which natal house each is in. A link can carry only one of `transits`, `progressed`, a second chart, `return` or `lunarReturn`.
+Add `transits` with a moment in UTC, to the minute, as `YYYY-MM-DDTHH:MMZ`. The page then shows that moment's sky against the chart: a bi-wheel with the natal chart inside and the planets at that moment outside, the aspects they make to the natal planets within 2° of exact (or less, for a tighter orb), and which natal house each is in. A link can carry only one of `transits`, `progressed`, `solarArc`, a second chart, `return` or `lunarReturn`.
 
 ```
 https://aster.myles.garden/#date=1990-05-15&time=14:30&place=6167865&house=placidus&transits=2026-11-13T20:05Z
@@ -135,6 +138,14 @@ Add `progressed` with a date, as `YYYY-MM-DD`, to show secondary progressions to
 
 ```
 https://aster.myles.garden/#date=1990-05-15&time=14:30&place=6167865&house=placidus&progressed=2026-11-14
+```
+
+### Solar arc directions
+
+Add `solarArc` with a date, as `YYYY-MM-DD`, to show solar arc directions to that date: every natal point moved on by how far the progressed Sun has travelled since birth. The page shows a bi-wheel with the natal chart inside and the directed planets outside, the aspects they make to the natal planets within 1° of exact, which natal house each is in, and the directed ascendant and midheaven. The date can't be before the birth.
+
+```
+https://aster.myles.garden/#date=1990-05-15&time=14:30&place=6167865&house=placidus&solarArc=2026-11-14
 ```
 
 ### Solar returns
@@ -198,6 +209,7 @@ https://aster.myles.garden/#date=1990-05-15&time=14:30&lat=43.6833&lon=-79.7667&
 - In a lunar return: the same, for the moment the Moon returns.
 - With transits: the bi-wheel, a Transits to your chart table, and the transiting planets' positions with the natal house each is in. Each transit has the moments it's exact (more than one when the planet turns retrograde, or none if it turns back first) and when it comes into and leaves orb, on the visitor's clock. The CSV download gives these in UTC.
 - With progressions: the bi-wheel, a Progressions to your chart table, and the progressed planets' positions with the natal house each is in.
+- With solar arc directions: the same for the directed planets, a Directions to your chart table, and the arc and directed angles.
 
 ## More
 

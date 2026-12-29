@@ -15,6 +15,7 @@ import {
   LUNAR_RETURN_PATH,
   PLACES_PATH,
   PROGRESSIONS_PATH,
+  SOLAR_ARC_PATH,
   SOLAR_RETURN_PATH,
   SYNASTRY_PATH,
   TRANSITS_PATH,
@@ -31,6 +32,8 @@ import {
   placesQuerySchemaV1,
   progressionsRequestSchemaV1,
   progressionsSchemaV1,
+  solarArcRequestSchemaV1,
+  solarArcSchemaV1,
   solarReturnRequestSchemaV1,
   solarReturnSchemaV1,
   synastrySchemaV1,
@@ -165,6 +168,21 @@ const DOCUMENT: ZodOpenApiObject = {
       request: progressionsRequestSchemaV1,
       response: progressionsSchemaV1,
       what: "The progressions",
+      badRequest:
+        "the birth date is outside the supported range, or `date` is " +
+        "before it.",
+    }),
+    [SOLAR_ARC_PATH]: buildCalculation({
+      operationId: "createSolarArc",
+      summary: "Calculate solar arc directions",
+      description:
+        "Every natal point moved on by the progressed Sun's arc, to a " +
+        "date, by default today: the arc, the directed bodies and " +
+        "angles, the natal houses the bodies are in, and the aspects " +
+        "they make to the natal bodies within 1°.",
+      request: solarArcRequestSchemaV1,
+      response: solarArcSchemaV1,
+      what: "The solar arc directions",
       badRequest:
         "the birth date is outside the supported range, or `date` is " +
         "before it.",

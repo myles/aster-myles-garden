@@ -14,6 +14,7 @@ import {
   buildComparisonCsv,
   buildCompositeCsv,
   buildProgressionsCsv,
+  buildSolarArcCsv,
   buildTransitsCsv,
   buildReturnCsv,
 } from "@/lib/downloads/csv";
@@ -22,6 +23,7 @@ import {
   CHART,
   CHART_WITHOUT_TIME,
   PROGRESSIONS,
+  SOLAR_ARC,
   SOLAR_RETURN,
 } from "../../fixtures/chart";
 
@@ -251,6 +253,21 @@ describe("buildTransitsCsv", () => {
     const lines = parseLines(buildTransitsCsv({ ...transits, aspects: [] }));
 
     expect(lines[2]).toMatch(/,,No transits within orb\.,,,,,,$/);
+  });
+});
+
+describe("buildSolarArcCsv", () => {
+  it("lists the directed planets and their aspects to your chart", () => {
+    const quincunx = `${ASPECT_INFO[AspectType.Quincunx].glyph} Quincunx`;
+    const [title, headings, first] = parseLines(buildSolarArcCsv(SOLAR_ARC));
+
+    expect(title).toBe("Directed positions,,,,Directions to your chart,,,");
+    expect(headings).toBe(
+      "Body,Position,Your house,,Directed,Aspect,Natal,Orb",
+    );
+    expect(first).toBe(
+      `${SUN},10° 30′ Aquarius,11,,${SUN},${quincunx},${MARS},0° 30′`,
+    );
   });
 });
 

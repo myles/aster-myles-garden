@@ -6,12 +6,14 @@
   import CompositeView from "@/components/views/CompositeView.svelte";
   import LunarReturnView from "@/components/views/LunarReturnView.svelte";
   import ProgressionView from "@/components/views/ProgressionView.svelte";
+  import SolarArcView from "@/components/views/SolarArcView.svelte";
   import SolarReturnView from "@/components/views/SolarReturnView.svelte";
   import TransitView from "@/components/views/TransitView.svelte";
   import type { Chart } from "@/lib/charts/chart";
   import type { Composite } from "@/lib/charts/composite";
   import type { LunarReturn } from "@/lib/charts/lunar-return";
   import type { Progressions } from "@/lib/charts/progressions";
+  import type { SolarArc } from "@/lib/charts/solar-arc";
   import type { ReturnStyle } from "@/lib/charts/returns";
   import type { SolarReturn } from "@/lib/charts/solar-return";
   import type { Synastry } from "@/lib/charts/synastry";
@@ -24,6 +26,7 @@
     synastry,
     transits,
     progressions,
+    solarArc,
     solarReturn,
     lunarReturn,
     solarReturnStyle = $bindable(),
@@ -35,6 +38,7 @@
     synastry?: Synastry;
     transits?: Transits;
     progressions?: Progressions;
+    solarArc?: SolarArc;
     solarReturn?: SolarReturn;
     lunarReturn?: LunarReturn;
     solarReturnStyle: ReturnStyle;
@@ -52,6 +56,8 @@
   <TransitView {transits} {timeZone} />
 {:else if progressions}
   <ProgressionView {progressions} />
+{:else if solarArc}
+  <SolarArcView {solarArc} />
 {:else if solarReturn}
   <SolarReturnView {solarReturn} bind:style={solarReturnStyle} />
 {:else if lunarReturn}

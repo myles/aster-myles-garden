@@ -371,6 +371,22 @@ test("shows progressions for a date", async ({ page }) => {
   await expect(wheel).toHaveScreenshot("progressed-bi-wheel.png");
 });
 
+test("shows solar arc directions for a date", async ({ page }) => {
+  await drawChart(page);
+  await page.getByRole("button", { name: "See solar arc directions" }).click();
+
+  const form = page.getByRole("form", { name: "Directed date" });
+  await form.getByLabel("Date").fill("2030-01-01");
+  await form.getByRole("button", { name: "Show solar arc" }).click();
+
+  await expect(page.getByText(/Directed to 1 January 2030/)).toBeVisible();
+  await expect(form.getByRole("alert")).toHaveCount(0);
+  const wheel = page.getByRole("img", { name: "Solar arc wheel" });
+  // Every natal body, the Part of Fortune and the Vertex included.
+  await expect(wheel.locator(".wheel-body--outer")).toHaveCount(15);
+  await expect(page).toHaveURL("/");
+});
+
 test("preserves both charts when comparison details are incomplete", async ({
   page,
 }) => {

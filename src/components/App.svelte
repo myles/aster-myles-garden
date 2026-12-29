@@ -16,6 +16,7 @@
     COMPARE_DATE_ID,
     LUNAR_RETURN_DATE_ID,
     PROGRESSIONS_DATE_ID,
+    SOLAR_ARC_DATE_ID,
     RETURN_YEAR_ID,
     TRANSIT_DATE_ID,
   } from "@/components/panels/ids";
@@ -75,6 +76,7 @@
     type LocalDate,
   } from "@/lib/time";
   import { createProgressions } from "@/lib/charts/progressions";
+  import { createSolarArc } from "@/lib/charts/solar-arc";
   import { createTransits } from "@/lib/charts/transits";
   import { onMount, tick } from "svelte";
 
@@ -129,6 +131,10 @@
   let progressionsDate = $state("");
   let progressionsForDate: LocalDate | undefined = $state.raw();
   let progressionsError = $state("");
+  // As progressions: the form's date, and the date shown.
+  let solarArcDate = $state("");
+  let solarArcForDate: LocalDate | undefined = $state.raw();
+  let solarArcError = $state("");
   let returnStyle = $state(ReturnStyle.Standalone);
   // A number input binds a number, or null while it's empty.
   let returnYear: number | null = $state(null);
@@ -255,6 +261,24 @@
     progressionsError || progressionsResult?.failure || "",
   );
 
+  const solarArcResult = $derived.by(() => {
+    if (panel !== Panel.SolarArc || !chart || !solarArcForDate) {
+      return undefined;
+    }
+
+    try {
+      return { solarArc: createSolarArc(chart, solarArcForDate) };
+    } catch (cause) {
+      return {
+        failure: `Couldn't show solar arc directions: ${describeError(cause)}`,
+      };
+    }
+  });
+  const solarArc = $derived(solarArcResult?.solarArc);
+  const solarArcAlert = $derived(
+    solarArcError || solarArcResult?.failure || "",
+  );
+
   // Houses are only hidden when no chart on screen could have them.
   const isHouseSystemUnused = $derived(
     yours.isTimeUnknown && (panel !== Panel.Comparison || theirs.isTimeUnknown),
@@ -325,6 +349,10 @@
       if (shared.progressionsForDate) {
         setProgressionsDate(shared.progressionsForDate);
         panel = Panel.Progressions;
+      }
+      if (shared.solarArcForDate) {
+        setSolarArcDate(shared.solarArcForDate);
+        panel = Panel.SolarArc;
       }
     } catch (cause) {
       error = `Couldn't open the shared link: ${describeError(cause)}`;
@@ -629,6 +657,12 @@
     return openPanel(Panel.Progressions, PROGRESSIONS_DATE_ID);
   }
 
+  /** Opens solar arc directions for today, on the visitor's clock. */
+  function startSolarArc(): Promise<void> {
+    setSolarArcDate(toLocal(new Date(), transitTimeZone));
+    return openPanel(Panel.SolarArc, SOLAR_ARC_DATE_ID);
+  }
+
   /**
    * Opens the solar return in effect now, cast at the birthplace. Without
    * a birth time, it opens on why there isn't one.
@@ -733,6 +767,8 @@
     transitError = "";
     progressionsForDate = undefined;
     progressionsError = "";
+    solarArcForDate = undefined;
+    solarArcError = "";
     shownReturn = undefined;
     returnError = "";
     shownLunarReturn = undefined;
@@ -807,6 +843,29 @@
   function onProgressionsSubmit(event: SubmitEvent): void {
     event.preventDefault();
     showProgressions();
+  }
+
+  /** Shows solar arc directions for a date and puts it in the form. */
+  function setSolarArcDate({ year, month, day }: LocalDate): void {
+    const forDate = { year, month, day };
+    solarArcDate = formatDateValue(forDate);
+    solarArcForDate = forDate;
+    solarArcError = "";
+  }
+
+  function onSolarArcSubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    if (!solarArcDate) {
+      solarArcError = "Enter a date.";
+      return;
+    }
+
+    try {
+      solarArcForDate = parseLocalDate(solarArcDate);
+      solarArcError = "";
+    } catch (cause) {
+      solarArcError = `Couldn't show solar arc directions: ${describeError(cause)}`;
+    }
   }
 
   /**
@@ -891,6 +950,7 @@
         onCompare={startComparing}
         onTransits={startTransits}
         onProgressions={startProgressions}
+        onSolarArc={startSolarArc}
         onSolarReturn={startSolarReturn}
         onLunarReturn={startLunarReturn}
       />
@@ -916,6 +976,21 @@
         onsubmit={onProgressionsSubmit}
         onToday={() =>
           setProgressionsDate(toLocal(new Date(), transitTimeZone))}
+        onBack={closePanel}
+      />
+    {/if}
+
+    {#if panel === Panel.SolarArc}
+      <ProgressionsPanel
+        id={SOLAR_ARC_DATE_ID}
+        title="Directed date"
+        description="Every point in your chart moved on by the progressed Sun's arc, to this date."
+        submitLabel="Show solar arc"
+        bind:date={solarArcDate}
+        minDate={chart ? formatDateValue(chart.details.date) : undefined}
+        alert={solarArcAlert}
+        onsubmit={onSolarArcSubmit}
+        onToday={() => setSolarArcDate(toLocal(new Date(), transitTimeZone))}
         onBack={closePanel}
       />
     {/if}
@@ -973,6 +1048,7 @@
       {synastry}
       {transits}
       {progressions}
+      {solarArc}
       {solarReturn}
       {lunarReturn}
       bind:solarReturnStyle={returnStyle}

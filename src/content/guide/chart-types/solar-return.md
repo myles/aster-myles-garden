@@ -1,6 +1,6 @@
 ---
 title: Solar return
-order: 5
+order: 6
 ---
 
 A chart for the year ahead, cast for the moment the Sun returns to exactly where it was at your birth. That's on or near your birthday each year.

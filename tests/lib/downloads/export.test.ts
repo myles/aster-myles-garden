@@ -20,6 +20,7 @@ import {
   CHART_WITHOUT_TIME,
   LUNAR_RETURN,
   PROGRESSIONS,
+  SOLAR_ARC,
   SOLAR_RETURN,
 } from "../../fixtures/chart";
 
@@ -448,6 +449,17 @@ describe("exportWheel", () => {
       "aster-london-2000-01-01-1200-transits-2026-11-13-2005-utc.csv",
     );
     expect(await downloads[0].blob.text()).toContain("Transits to your chart");
+  });
+
+  it("names solar arc directions after the chart and the date", async () => {
+    exportTables({ kind: SubjectKind.SolarArc, solarArc: SOLAR_ARC });
+
+    expect(downloads[0].filename).toBe(
+      "aster-london-2000-01-01-1200-solar-arc-2026-11-14.csv",
+    );
+    expect(await downloads[0].blob.text()).toContain(
+      "Directions to your chart",
+    );
   });
 
   it("names progressions after the chart and the date", async () => {

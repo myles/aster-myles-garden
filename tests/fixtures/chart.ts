@@ -4,6 +4,7 @@ import type { Chart } from "@/lib/charts/chart";
 import type { Composite } from "@/lib/charts/composite";
 import type { LunarReturn } from "@/lib/charts/lunar-return";
 import type { Progressions } from "@/lib/charts/progressions";
+import type { SolarArc } from "@/lib/charts/solar-arc";
 import type { SolarReturn } from "@/lib/charts/solar-return";
 import type { Transits } from "@/lib/charts/transits";
 
@@ -139,6 +140,36 @@ export const PROGRESSIONS: Progressions = {
     },
   ],
   inNatalHouses: { [Body.Sun]: 11 },
+};
+
+/**
+ * CHART directed to 14 November 2026 by an arc of 30.5°: the directed Sun
+ * at 310.5°, half a degree from a quincunx to natal Mars at 100°.
+ */
+export const SOLAR_ARC: SolarArc = {
+  natal: CHART,
+  forDate: { year: 2026, month: 11, day: 14 },
+  arcDegrees: 30.5,
+  bodies: [
+    { ...CHART.bodies[0], longitude: 310.5, house: undefined, speed: 0 },
+    {
+      ...CHART.bodies[1],
+      longitude: 130.5,
+      house: undefined,
+      speed: 0,
+      isRetrograde: false,
+    },
+  ],
+  angles: { ascendant: 30.5, midheaven: 300.5 },
+  aspects: [
+    {
+      first: Body.Mars,
+      second: Body.Sun,
+      type: AspectType.Quincunx,
+      orbDegrees: 0.5,
+    },
+  ],
+  inNatalHouses: { [Body.Sun]: 11, [Body.Mars]: 5 },
 };
 
 /** Your chart with itself: every midpoint is the body's own position. */
