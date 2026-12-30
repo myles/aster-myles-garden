@@ -18,6 +18,7 @@ Most birth chart tools send your details off to a server you don't control, then
 - **Readable chart wheel.** Rendered as SVG, so it stays crisp at any size and is easy to style or export. A written description of what it shows is read out by screen readers and shown under the wheel.
 - **Multiple house systems.** Placidus by default, with others available.
 - **Tropical or sidereal.** The tropical zodiac by default, or the sidereal, with a choice of ayanamsa: Lahiri, Fagan–Bradley, Krishnamurti, Raman, Yukteshwar or True Chitrapaksha.
+- **More to read than the wheel.** Each chart lists its positions, with each planet's dignity and the chart ruler, its aspects, the aspect patterns they make, such as T-squares and grand trines, and how the planets fall across the elements and modalities. It names the Moon's phase at birth, and with a birth time adds the Part of Fortune and the Vertex.
 - **Chiron and high precision, when asked for.** Chiron, and positions read from the Swiss Ephemeris's own data files, for births from 1800 to 2399. The files are fetched only when one is turned on, so the site stays small and works offline without them.
 - **More than one chart.** Compare two people as a bi-wheel, a composite or a Davison chart, set transits, secondary progressions or solar arc directions against a natal chart, or cast a year's solar return or a month's lunar return.
 - **Explained as you go.** A "?" beside each field, setting, table and chart opens a short note on what it means, and the [guide](https://aster.myles.garden/guide/) gathers them all on one page.
@@ -89,9 +90,9 @@ New to birth charts? Press the **?** beside any field, setting, table or chart f
 
 1. Enter a birth date, time, and place. If you don't know the time, tick **I don't know the time** for a noon chart without houses. If the place isn't listed, choose **Not listed? Enter coordinates** and paste its latitude and longitude from any map; the time zone is suggested from the nearest listed place.
 2. The place resolves, offline, to coordinates and an IANA time zone; the browser's time zone database supplies the historical offset, Local Mean Time included.
-3. The chart is calculated and drawn as an SVG wheel.
-4. Open **Chart settings** under the birth details to adjust the house system if you'd like a different one, the zodiac, tropical or sidereal by one of several ayanamsas, and the aspects: major only or minor too, with tight, standard or wide orbs. Minor aspects are drawn as dashed lines. A sidereal chart says which ayanamsa it uses, and how far behind the tropical zodiac that puts it, and its comparisons, transits, progressions and returns follow the same zodiac. The settings start collapsed, with their current choices summed up on one line. They're remembered in your browser for next time; a shared link's own settings are shown without replacing yours.
-5. Under **Download**, save the wheel as SVG or PNG, in light or dark colours whatever the page shows, and the tables as CSV. Press **Copy link** to share the chart. The link carries the date, time, GeoNames place ID, house system, zodiac and any aspect settings in its `#` fragment, which browsers never send to the server, and opening it fills in the form and draws the same chart.
+3. The chart is calculated and drawn as an SVG wheel, with its positions, aspects, aspect patterns and element and modality balance in tables beside it. Choose an aspect pattern to pick it out on the wheel.
+4. Open **Chart settings** under the birth details to adjust the house system if you'd like a different one, the zodiac, tropical or sidereal by one of several ayanamsas, and the aspects: major only or minor too, with tight, standard or wide orbs. Minor aspects are drawn as dashed lines. **Chiron** adds Chiron to the chart, and **Precision** switches to the Swiss Ephemeris data files; each fetches its files the first time it's turned on. A sidereal chart says which ayanamsa it uses, and how far behind the tropical zodiac that puts it, and its comparisons, transits, progressions and returns follow the same zodiac. The settings start collapsed, with their current choices summed up on one line. They're remembered in your browser for next time; a shared link's own settings are shown without replacing yours.
+5. Under **Download**, save the wheel as SVG or PNG, in light or dark colours whatever the page shows, and the tables as CSV. Press **Copy link** to share the chart. The link carries the date, time, GeoNames place ID, house system, zodiac, any aspect, Chiron and precision settings, and whatever you've added to the chart, such as a comparison or transits, in its `#` fragment, which browsers never send to the server, and opening it fills in the form and draws the same chart.
 6. Press **Compare with someone else** under the form to add a second person. The chart becomes a bi-wheel, with their planets outside the zodiac, plus the aspects between you and where each person's planets fall in the other's houses. Choose **Composite** to see one chart for the pair instead, made from the midpoints of your positions, or **Davison** for a chart cast for the moment and place halfway between your births.
 7. Press **See transits** to set the sky at a moment, now by default, against your chart. Transits count within 2° of exact, and the time is read in your own time zone. Each transit shows when it's exact and when it's in orb, searched up to five years either way. A planet that turns retrograde can be exact more than once while in orb, and each time is listed. Under **Download**, **Exact dates** saves those moments as a calendar (`.ics`) file, built in the browser with no birth details in it, each a day-long event named like "Saturn square natal Sun".
 8. Press **See progressions** to see your chart moved on a day for each year of life, to today by default or any date after your birth, set against your natal chart as transits are. Progressions count within 1° of exact. Without a birth time there are no houses, and the progressed Moon could be up to 7° out.
@@ -127,7 +128,7 @@ curl -s -X POST https://aster.myles.garden/api/v1/chart \
   -d '{"date":"1990-05-15","time":"14:30","latitude":43.7064,"longitude":-79.3986,"timeZone":"America/Toronto"}'
 ```
 
-Leave out `time` when the birth time isn't known: the chart is cast for local noon, without houses or angles. Add an `ayanamsa`, such as `lahiri`, for the sidereal zodiac. Dates run from roughly 3000 BCE to 3000 CE.
+Leave out `time` when the birth time isn't known: the chart is cast for local noon, without houses or angles. Add an `ayanamsa`, such as `lahiri`, for the sidereal zodiac. Set `includeChiron` to add Chiron, or `highPrecision` to read the planets from the Swiss Ephemeris data files; both cover births from 1800 to 2399. Dates run from roughly 3000 BCE to 3000 CE.
 
 Every other chart endpoint takes the chart's request whole, nested as `natal`, or as `first` for a comparison, with its own fields alongside:
 
@@ -158,13 +159,15 @@ curl -s -X POST https://aster.myles.garden/api/v1/transits \
 The page's look is built from a few building blocks, each defined once, so a change to one shows everywhere it's used.
 
 - `src/styles/global.css` — the colour tokens, light and dark, and the base classes under `@layer components`: `.ui-panel`, `.ui-field`, `.ui-input`, `.ui-button` and its variants, `.ui-table` and the rest. Plain markup can use them directly.
-- `src/components/ui/` — Svelte components that wrap those classes with their structure and behaviour: `Button` (`primary`, `secondary`, `action`, `tool` or `quiet`, and `size="small"`), `Field`, `Input`, `Select`, `FormPanel`, `ButtonRow`, `Alert` and `Callout`. `Identifier`, the registry badge, is an Astro component, since it needs no JavaScript.
+- `src/components/ui/` — Svelte components that wrap those classes with their structure and behaviour: `Button` (`primary`, `secondary`, `action`, `tool` or `quiet`, and `size="small"`), `Field`, `Input`, `Select`, `FormPanel`, `ButtonRow`, `Alert`, `Callout` and `Icon`. `Identifier`, the registry badge, is an Astro component, since it needs no JavaScript.
+- `src/lib/icons/` — the icon set `Icon` draws from: Font Awesome Free icons in `icons.ts`, and Aster's own for the symbols Font Awesome lacks in `custom/`. `symbols.ts` maps each planet, sign and aspect glyph to its icon, for the tables and the wheel alike.
 
 The page is put together from those blocks:
 
 - `src/components/App.svelte` — the page's state, and how its parts fit together. It holds no markup of its own beyond the layout.
-- `src/components/panels/` — the forms in the left column, one per file: `YourChartForm` with `ChartSettingsFields`, `AddToChartMenu`, and a panel for each thing that can be added to your chart (`ComparePanel`, `TransitsPanel`, `ProgressionsPanel`, `SolarReturnPanel`, `LunarReturnPanel`).
-- `src/components/views/` — what's drawn beside them, one view per kind of chart, chosen by `ChartResult`. Solar and lunar returns share `ReturnView`, and transits and progressions share `chart/CrossAspectTable`, so a change to one shows in both.
+- `src/components/panels/` — the forms in the left column, one per file: `YourChartForm` with `ChartSettingsFields`, `AddToChartMenu`, and a panel for each thing that can be added to your chart (`ComparePanel`, `TransitsPanel`, `ProgressionsPanel`, `SolarReturnPanel`, `LunarReturnPanel`). Solar arc directions reuse `ProgressionsPanel` with their own title.
+- `src/components/views/` — what's drawn beside them, one view per kind of chart, chosen by `ChartResult`. Solar and lunar returns share `ReturnView`, and transits, progressions and solar arc directions share `chart/CrossAspectTable`, so a change to one shows in all.
+- `src/components/chart/` — the parts the views are built from: the wheel, the positions, aspect and balance tables, the aspect pattern list, sharing and downloads, and `ChartSymbol`, which draws a body's, sign's or aspect's icon.
 - `src/components/guide/` — the "?" toggles, `HelpToggle` and `HelpPanel`, and the list of guide topics in `topics.ts`.
 - `src/components/site/` — the footer, shared by every page.
 
@@ -187,8 +190,9 @@ Releases are made by [release-please](https://github.com/googleapis/release-plea
 1. Pull requests are squash-merged, so each title becomes a commit on `main`. A check fails any title that isn't a conventional commit, such as `feat: add lunar returns` or `fix(ci): patch path-to-regexp`.
 2. On each push to `main`, release-please opens or updates a release PR. It lists the changes since the last release and bumps the version: `fix` for a patch, `feat` for a minor version. Before 1.0, a breaking change (`feat!`) bumps the minor version too. `docs`, `chore`, `test`, `refactor`, `ci` and the like don't start a release on their own.
 3. Merge the release PR to release. That bumps `package.json`, updates `CHANGELOG.md`, tags the commit as `v` and the version, and publishes a GitHub Release.
+4. The release workflow then publishes the release's notes as a standard.site document on Aster's AT Protocol account, and announces it on Bluesky (`npm run changelog:publish`).
 
-The page's footer shows the version from `package.json`, linked to its release, so the deployed site always names the release it was built from. CI doesn't run on release PRs, since they're opened with the workflow's own token and only change the version and the changelog.
+The page's footer shows the version from `package.json`, linked to its notes under `/changelog/`, so the deployed site always names the release it was built from. CI on a release PR waits for someone to approve the run in GitHub, since the workflow's own bot opens it; it only changes the version and the changelog.
 
 ## Licence
 
@@ -209,9 +213,9 @@ If you want to build on this in a closed-source or permissively-licensed project
 
 Run `npm run format` to check formatting and `npm run format:fix` to apply it. Oxfmt formats standard source and data files; Prettier handles Astro and Svelte files. Generated place data is excluded.
 
-Run `npm run lint` for oxlint, or `npm run lint:fix` for automatic fixes. Lint fails on warnings as well as errors, locally and in CI.
+Run `npm run lint` for oxlint, or `npm run lint:fix` for automatic fixes. Lint fails on errors, locally and in CI; warnings are shown but don't fail it.
 
-CI runs tests with coverage and JUnit reports, Astro checks, formatting and lint checks on pushes and pull requests to `main`. Use `npm run test:coverage` to generate coverage locally.
+CI runs tests with coverage and JUnit reports, Astro checks, formatting and lint checks, and the lexicon check described in [the AT Protocol README](./src/lib/atproto/README.md#lexicons), on pushes and pull requests to `main`. Use `npm run test:coverage` to generate coverage locally.
 
 ## Browser tests
 
@@ -225,7 +229,7 @@ Use `npm run test:e2e:ui` for interactive debugging. Vitest remains separate und
 
 ### Wheel screenshots
 
-The natal wheel, the progressed bi-wheel and the solar return bi-wheel are compared against approved screenshots in `e2e/__screenshots__/`, so a label or glyph that moves fails the build. The wheel's glyphs come from system fonts, so screenshots are only compared on Linux, in the Playwright Docker image CI uses; on other systems `npm run test:e2e` skips them.
+The natal wheel, the progressed bi-wheel and the solar return bi-wheel are compared against approved screenshots in `e2e/__screenshots__/`, so a label or glyph that moves fails the build. The planet, sign and aspect glyphs are drawn as icons, but the degrees, house numbers and angle labels come from system fonts, so screenshots are only compared on Linux, in the Playwright Docker image CI uses; on other systems `npm run test:e2e` skips them.
 
 1. Start Docker.
 2. Run `npm run test:e2e:linux` to run the suite in the image and compare screenshots.
@@ -234,6 +238,6 @@ The natal wheel, the progressed bi-wheel and the solar return bi-wheel are compa
 
 When upgrading `@playwright/test`, change the image tag in `.github/workflows/ci.yml` to match, then approve new screenshots.
 
-Coverage includes JavaScript-disabled and delayed-hydration privacy guards; drawing a natal chart, a composite, progressions, a solar return and a lunar return with the real WebAssembly engine; creating and closing a comparison; drawing a chart offline through the service worker; opening a setting's explanation in place; the guide page, its footer, and the guide offline; and the registry badge and structured data. Place search uses a small local fixture, so tests need no GeoNames download or third-party service. This does not verify the generated production place dataset.
+Coverage includes JavaScript-disabled and delayed-hydration privacy guards; drawing a natal chart, a sidereal chart, a composite, a Davison chart, transits, progressions, solar arc directions, a solar return and a lunar return with the real WebAssembly engine; fetching Chiron's file only once Chiron is shown; creating and closing a comparison; downloading the wheel in either theme and exact transits as a calendar file; drawing a chart offline through the service worker; opening a setting's explanation in place; the guide page, its footer, and the guide offline; the registry badge and structured data; and the AT Protocol page loading its sign-in without signing in. Place search uses a small local fixture, so tests need no GeoNames download or third-party service. This does not verify the generated production place dataset.
 
 A regression test checks that incomplete comparison details preserve both charts, and that repairing them allows a consistent retry. CI runs the suite on pushes and pull requests to `main` and retains reports for 14 days.
