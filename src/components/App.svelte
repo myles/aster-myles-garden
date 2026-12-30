@@ -49,6 +49,7 @@
     getBrowserStorage,
     readSavedCharts,
     removeSavedChart,
+    restoreSavedChart,
     type SavedChart,
   } from "@/lib/storage/saved-charts";
   import {
@@ -151,6 +152,10 @@
     $state.raw();
   let lunarReturnError = $state("");
   let savedCharts: SavedChart[] = $state.raw([]);
+  // The last chart forgotten, and where it was in the list. Kept only in
+  // memory, so reloading the page forgets it for good.
+  let forgotten: { chart: SavedChart; index: number } | undefined =
+    $state.raw();
   // Why saved charts can't be used, e.g. the browser blocks storage.
   let savedChartsError = $state("");
   // Why chart settings can't be remembered, or the saved ones read.
@@ -481,8 +486,29 @@
   }
 
   function forgetSavedChart(saved: SavedChart): void {
+    const index = savedCharts.findIndex(({ id }) => id === saved.id);
+
     try {
       savedCharts = removeSavedChart(getBrowserStorage(), saved.id);
+      forgotten = { chart: saved, index };
+      savedChartsError = "";
+    } catch (cause) {
+      savedChartsError = describeError(cause);
+    }
+  }
+
+  function undoForget(): void {
+    if (!forgotten) {
+      return;
+    }
+
+    try {
+      savedCharts = restoreSavedChart(
+        getBrowserStorage(),
+        forgotten.chart,
+        forgotten.index,
+      );
+      forgotten = undefined;
       savedChartsError = "";
     } catch (cause) {
       savedChartsError = describeError(cause);
@@ -498,13 +524,13 @@
     };
   }
 
-  // Using a saved chart fills the form and draws it straight away.
-  function useSavedForYou(saved: SavedChart): void {
+  // Loading a saved chart fills the form and draws it straight away.
+  function loadSavedForYou(saved: SavedChart): void {
     yours = toForm(saved);
     void draw();
   }
 
-  function useSavedForThem(saved: SavedChart): void {
+  function loadSavedForThem(saved: SavedChart): void {
     theirs = toForm(saved);
     void compare();
   }
@@ -941,12 +967,14 @@
       {isDrawing}
       {error}
       {savedCharts}
+      forgottenChart={forgotten?.chart}
       {savedChartsError}
       onsubmit={onSubmit}
       onfocusin={requestEngine}
       onTimeUnknownChange={redrawIfDrawn}
-      onUseSaved={useSavedForYou}
+      onLoadSaved={loadSavedForYou}
       onForgetSaved={forgetSavedChart}
+      onUndoForget={undoForget}
       onSave={(name) => saveForm(yours, name)}
     >
       {#snippet settings()}
@@ -1048,12 +1076,14 @@
         {isDrawing}
         alert={compareAlert}
         {savedCharts}
+        forgottenChart={forgotten?.chart}
         {savedChartsError}
         onsubmit={onCompareSubmit}
         onfocusin={requestEngine}
         onTimeUnknownChange={recompareIfCompared}
-        onUseSaved={useSavedForThem}
+        onLoadSaved={loadSavedForThem}
         onForgetSaved={forgetSavedChart}
+        onUndoForget={undoForget}
         onSave={(name) => saveForm(theirs, name)}
         onStop={closePanel}
       />

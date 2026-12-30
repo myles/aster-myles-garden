@@ -7,6 +7,7 @@ import {
   getBrowserStorage,
   readSavedCharts,
   removeSavedChart,
+  restoreSavedChart,
   SAVED_CHARTS_KEY,
 } from "@/lib/storage/saved-charts";
 
@@ -87,6 +88,22 @@ describe("saved charts", () => {
 
     expect(remaining.map((chart) => chart.name)).toEqual(["Sam"]);
     expect(readSavedCharts(storage)).toEqual(remaining);
+  });
+
+  it("puts a forgotten chart back where it was", () => {
+    const [me] = addSavedChart(storage, ME);
+    const before = addSavedChart(storage, { ...ME, name: "Sam" });
+    removeSavedChart(storage, me.id);
+
+    expect(restoreSavedChart(storage, me, 0)).toEqual(before);
+    expect(readSavedCharts(storage)).toEqual(before);
+  });
+
+  it("puts a chart back last when the list is now shorter", () => {
+    const [me] = addSavedChart(storage, ME);
+    removeSavedChart(storage, me.id);
+
+    expect(restoreSavedChart(storage, me, 5)).toEqual([me]);
   });
 
   it("reports damaged storage rather than ignoring it", () => {

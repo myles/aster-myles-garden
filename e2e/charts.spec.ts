@@ -593,3 +593,20 @@ for (const format of ["SVG", "PNG"]) {
     ).toBeVisible();
   });
 }
+
+test("brings back a forgotten chart from the keyboard", async ({ page }) => {
+  const form = page.getByRole("form", { name: "Your birth details" });
+  await expect(form.getByLabel("Date", { exact: true })).toBeEnabled();
+  await fillBirthDetails(form, "London");
+  await form.getByLabel("Save as").fill("Sam");
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+
+  await form.getByRole("button", { name: "Forget Sam" }).press("Enter");
+  const undo = form.getByRole("button", { name: "Undo forgetting Sam" });
+  await expect(undo).toBeFocused();
+  await expect(form.getByText("Saved charts")).toBeHidden();
+
+  await page.keyboard.press("Enter");
+  await expect(form.getByRole("button", { name: "Load Sam" })).toBeFocused();
+  await expect(undo).toBeHidden();
+});

@@ -243,7 +243,7 @@ body {
     @apply inline-flex items-center gap-1.5 rounded-md border border-rule bg-panel px-3 py-1.5 text-sm font-medium hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent;
   }
 
-  /* A secondary button squeezed into a row, such as "Save" or "Use". */
+  /* A secondary button squeezed into a row, such as "Save" or "Load". */
   .ui-button--small {
     @apply px-3 py-1.5 text-sm;
   }
@@ -252,7 +252,7 @@ body {
     @apply py-1.5 text-sm;
   }
 
-  /* Reads as a link: "Forget", "Enter coordinates instead". */
+  /* Reads as a link: "Enter coordinates instead". */
   .ui-button--quiet {
     @apply text-ink-muted underline hover:text-ink;
   }

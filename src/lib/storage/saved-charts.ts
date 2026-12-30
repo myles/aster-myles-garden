@@ -125,6 +125,19 @@ export function removeSavedChart(storage: Storage, id: string): SavedChart[] {
   return charts;
 }
 
+/** Puts a forgotten chart back where it was, and returns every chart. */
+export function restoreSavedChart(
+  storage: Storage,
+  chart: SavedChart,
+  index: number,
+): SavedChart[] {
+  const others = readSavedCharts(storage).filter(({ id }) => id !== chart.id);
+  const charts = others.toSpliced(index, 0, chart);
+  writeSavedCharts(storage, charts);
+
+  return charts;
+}
+
 function writeSavedCharts(storage: Storage, charts: SavedChart[]): void {
   const stored: StoredCharts = { version: STORAGE_VERSION, charts };
 
