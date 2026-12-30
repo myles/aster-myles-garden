@@ -281,8 +281,14 @@ body {
     @apply py-1.5;
   }
 
+  /* A gap between columns, so a count never runs into the next name. */
+  .ui-table :where(th, td) + :where(th, td) {
+    @apply pl-3;
+  }
+
+  /* A row heading lines up with its column heading, not centred. */
   .ui-table :where(th) {
-    @apply font-normal;
+    @apply text-left font-normal;
   }
 }
 
