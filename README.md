@@ -217,6 +217,13 @@ Run `npm run lint` for oxlint, or `npm run lint:fix` for automatic fixes. Lint f
 
 CI runs tests with coverage and JUnit reports, Astro checks, formatting and lint checks, and the lexicon check described in [the AT Protocol README](./src/lib/atproto/README.md#lexicons), on pushes and pull requests to `main`. Use `npm run test:coverage` to generate coverage locally.
 
+### Dependency updates
+
+Dependabot checks npm packages and GitHub Actions every week (`.github/dependabot.yml`). Minor and patch updates share one pull request, and major versions get one each. Two packages always come alone because they need work by hand:
+
+- `@playwright/test`: change the image tag too, as described in [Wheel screenshots](#wheel-screenshots).
+- `@atproto/oauth-client-browser`: review `scripts/patch-oauth-resolver.mjs` if the install fails.
+
 ## Browser tests
 
 The E2E suite uses [Playwright](https://playwright.dev/docs/test-webserver) against a production build. It serves the built static site with `vite preview` on `127.0.0.1:4399`; keep that port free. The browser tests don't call the API; its routes are covered by unit tests.
