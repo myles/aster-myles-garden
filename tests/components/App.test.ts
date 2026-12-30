@@ -1438,7 +1438,7 @@ describe("App with saved charts", () => {
     await fireEvent.click(yourForm().getByRole("button", { name: "Save" }));
 
     expect(yourForm().getByText("Saved “Me”.")).toBeTruthy();
-    expect(yourForm().getByRole("button", { name: "Use Me" })).toBeTruthy();
+    expect(yourForm().getByRole("button", { name: "Load Me" })).toBeTruthy();
     expect(readSavedCharts(localStorage)).toEqual([
       expect.objectContaining({
         name: "Me",
@@ -1485,7 +1485,7 @@ describe("App with saved charts", () => {
     });
     render(App);
 
-    await fireEvent.click(yourForm().getByRole("button", { name: "Use Sam" }));
+    await fireEvent.click(yourForm().getByRole("button", { name: "Load Sam" }));
 
     await vi.waitFor(() =>
       expect(createChart).toHaveBeenCalledWith({
@@ -1524,7 +1524,7 @@ describe("App with saved charts", () => {
     const theirs = within(
       screen.getByRole("form", { name: "Their birth details" }),
     );
-    await fireEvent.click(theirs.getByRole("button", { name: "Use Sam" }));
+    await fireEvent.click(theirs.getByRole("button", { name: "Load Sam" }));
 
     expect(
       await screen.findByRole("heading", { name: "Chart comparison" }),
@@ -1546,8 +1546,82 @@ describe("App with saved charts", () => {
       yourForm().getByRole("button", { name: "Forget Sam" }),
     );
 
-    expect(yourForm().queryByRole("button", { name: "Use Sam" })).toBeNull();
+    expect(yourForm().queryByRole("button", { name: "Load Sam" })).toBeNull();
     expect(readSavedCharts(localStorage)).toEqual([]);
+  });
+
+  it("undoes forgetting a chart, keeping its place and the focus", async () => {
+    for (const name of ["Me", "Sam", "Gran"]) {
+      addSavedChart(localStorage, { name, date: "1990-05-15", place: TORONTO });
+    }
+    const before = readSavedCharts(localStorage);
+    render(App);
+
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Forget Sam" }),
+    );
+    expect(yourForm().getByText("Forgot “Sam”.")).toBeTruthy();
+    const undo = yourForm().getByRole("button", {
+      name: "Undo forgetting Sam",
+    });
+    await vi.waitFor(() => expect(document.activeElement).toBe(undo));
+
+    await fireEvent.click(undo);
+
+    expect(readSavedCharts(localStorage)).toEqual(before);
+    expect(yourForm().queryByText("Forgot “Sam”.")).toBeNull();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        yourForm().getByRole("button", { name: "Load Sam" }),
+      ),
+    );
+  });
+
+  it("undoes only the last chart forgotten", async () => {
+    for (const name of ["Me", "Sam"]) {
+      addSavedChart(localStorage, { name, date: "1990-05-15", place: TORONTO });
+    }
+    render(App);
+
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Forget Me" }),
+    );
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Forget Sam" }),
+    );
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Undo forgetting Sam" }),
+    );
+
+    expect(readSavedCharts(localStorage).map(({ name }) => name)).toEqual([
+      "Sam",
+    ]);
+  });
+
+  it("keeps the undo when the browser won't put the chart back", async () => {
+    addSavedChart(localStorage, {
+      name: "Sam",
+      date: "1990-05-15",
+      place: TORONTO,
+    });
+    render(App);
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Forget Sam" }),
+    );
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Undo forgetting Sam" }),
+    );
+
+    expect(
+      yourForm().getByText("This browser wouldn't save the chart."),
+    ).toBeTruthy();
+    expect(
+      yourForm().getByRole("button", { name: "Undo forgetting Sam" }),
+    ).toBeTruthy();
   });
 
   it("explains a browser that blocks storage", () => {
@@ -1768,7 +1842,9 @@ describe("App with a place entered by coordinates", () => {
     });
     render(App);
 
-    await fireEvent.click(yourForm().getByRole("button", { name: "Use Gran" }));
+    await fireEvent.click(
+      yourForm().getByRole("button", { name: "Load Gran" }),
+    );
 
     await vi.waitFor(() => expect(createChart).toHaveBeenCalled());
     expect(

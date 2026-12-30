@@ -18,13 +18,15 @@
     isDrawing,
     error,
     savedCharts,
+    forgottenChart,
     savedChartsError,
     settings,
     onsubmit,
     onfocusin,
     onTimeUnknownChange,
-    onUseSaved,
+    onLoadSaved,
     onForgetSaved,
+    onUndoForget,
     onSave,
   }: {
     form: BirthForm;
@@ -33,6 +35,8 @@
     isDrawing: boolean;
     error: string;
     savedCharts: SavedChart[];
+    /** The last chart forgotten, while it can still be brought back. */
+    forgottenChart?: SavedChart;
     /** Why saved charts can't be used, e.g. the browser blocks storage. */
     savedChartsError: string;
     /** The chart settings, between the birth details and the button. */
@@ -40,8 +44,9 @@
     onsubmit: (event: SubmitEvent) => void;
     onfocusin: () => void;
     onTimeUnknownChange: () => void;
-    onUseSaved: (chart: SavedChart) => void;
+    onLoadSaved: (chart: SavedChart) => void;
     onForgetSaved: (chart: SavedChart) => void;
+    onUndoForget: () => void;
     /** Returns why it couldn't save, or undefined. */
     onSave: (name: string) => string | undefined;
   } = $props();
@@ -61,9 +66,12 @@
     disabled={!isHydrated}
   >
     <SavedChartList
+      idPrefix="birth"
       charts={savedCharts}
-      onUse={onUseSaved}
+      forgotten={forgottenChart}
+      onLoad={onLoadSaved}
       onForget={onForgetSaved}
+      {onUndoForget}
     />
 
     <BirthFields

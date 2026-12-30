@@ -24,12 +24,14 @@
     isDrawing,
     alert,
     savedCharts,
+    forgottenChart,
     savedChartsError,
     onsubmit,
     onfocusin,
     onTimeUnknownChange,
-    onUseSaved,
+    onLoadSaved,
     onForgetSaved,
+    onUndoForget,
     onSave,
     onStop,
   }: {
@@ -38,12 +40,15 @@
     isDrawing: boolean;
     alert: string;
     savedCharts: SavedChart[];
+    /** The last chart forgotten, while it can still be brought back. */
+    forgottenChart?: SavedChart;
     savedChartsError: string;
     onsubmit: (event: SubmitEvent) => void;
     onfocusin: () => void;
     onTimeUnknownChange: () => void;
-    onUseSaved: (chart: SavedChart) => void;
+    onLoadSaved: (chart: SavedChart) => void;
     onForgetSaved: (chart: SavedChart) => void;
+    onUndoForget: () => void;
     /** Returns why it couldn't save, or undefined. */
     onSave: (name: string) => string | undefined;
     onStop: () => void;
@@ -59,9 +64,12 @@
   </div>
 
   <SavedChartList
+    idPrefix="compare"
     charts={savedCharts}
-    onUse={onUseSaved}
+    forgotten={forgottenChart}
+    onLoad={onLoadSaved}
     onForget={onForgetSaved}
+    {onUndoForget}
   />
 
   <BirthFields
