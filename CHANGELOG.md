@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/myles/aster-myles-garden/compare/v0.8.0...v0.9.0) (2026-12-30)
+
+
+### Features
+
+* add an undo for forgetting a saved chart ([#80](https://github.com/myles/aster-myles-garden/issues/80)) ([a79713d](https://github.com/myles/aster-myles-garden/commit/a79713db7ed087db2d5e1105c5e8cabe4d6885cc))
+
+
+### Bug fixes
+
+* add space between table columns ([#76](https://github.com/myles/aster-myles-garden/issues/76)) ([930e8cb](https://github.com/myles/aster-myles-garden/commit/930e8cb3b7878c0257080d9b591ff99a96fa1305))
+
 ## [0.8.0](https://github.com/myles/aster-myles-garden/compare/v0.7.1...v0.8.0) (2026-12-29)
 
 
