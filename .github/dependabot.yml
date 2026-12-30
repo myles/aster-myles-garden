@@ -1,0 +1,56 @@
+# Weekly version updates. Security updates open as soon as they're found.
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+
+version: 2
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Gives titles like "chore(deps): bump …", which the PR title check
+    # needs.
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      # The lexicon tools and clients are released together.
+      atproto:
+        patterns:
+          - "@atproto/*"
+        exclude-patterns:
+          # Gets its own PR. scripts/patch-oauth-resolver.mjs stops the
+          # install when the resolver's version changes, until the patch is
+          # reviewed.
+          - "@atproto/oauth-client-browser"
+      # Major versions get a PR each.
+      minor-and-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@atproto/*"
+          # Gets its own PR. The e2e job's image tag in ci.yml must be
+          # changed to match.
+          - "@playwright/test"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # @astrojs/check only supports TypeScript 5 and 6.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Follows the Node version the project runs on.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
