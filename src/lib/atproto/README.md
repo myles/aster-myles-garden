@@ -1,6 +1,6 @@
 # AT Protocol Spaces
 
-Aster can save the signed-in person's own chart to a personal Space on their AT Protocol account. It lives at `/app/`, which nothing links to yet and which asks search engines not to index it. Friend discovery and comparison are future work.
+Aster can save the signed-in person's own chart to a personal Space on their AT Protocol account. It lives at `/app/`, which nothing links to yet and which asks search engines not to index it. You can save other people's charts there and compare yours with theirs; finding friends' own charts is future work.
 
 ## Boundaries
 
@@ -23,7 +23,7 @@ All writes target `com.atproto.space.*`, the session's DID, that personal Space,
 
 ## Using it
 
-1. Use a Spaces-capable alpha account. The Space type `garden.myles.aster.space` is declared in `lexicons/garden/myles/aster/space.json`; the provider must be able to resolve that declaration during OAuth consent, and publishing lexicons is an external setup step.
+1. Use a Spaces-capable alpha account. The Space type `garden.myles.aster.space` is declared in `lexicons/garden/myles/aster/space.json` and published; the provider must be able to resolve that declaration during OAuth consent.
 2. Open `/app/`, enter your handle and sign in through your provider.
 3. Aster looks up your personal Space with `com.atproto.space.getSpace`, checks its personal policy, and loads your chart. If one is saved, it's drawn straight away; use **Edit my details** or **Delete my saved chart** to change it. Existing non-personal Spaces are rejected without changing them. If the Space or chart can't be read, Aster shows the error and **Try again**, never a blank form that could overwrite it.
 4. With no saved chart, enter birth details, confirm they are yours, and press **Save my chart**. Birth time is omitted unless explicitly selected. If you have no Space yet, the first save creates it with `com.atproto.space.createSpace`, using `spaceType`, key `self` and `com.atproto.personalspace.policy`, before writing the record. If you signed in before creation support was added, sign out and back in to grant the creation permission.
@@ -35,7 +35,7 @@ OAuth requests `atproto` plus a single `space:` scope, limited to Aster's Space 
 
 ## Record format
 
-The draft lexicon is in `lexicons/garden/myles/aster/chart.json`. It stores `bornAt` as a datetime, `isBirthTimeKnown`, a `location` reference to `community.lexicon.location.geo#main`, IANA `timeZone`, house system and `updatedAt`. Geo coordinates are separate decimal strings, with an optional location name. Birth date remains required input. Unknown or deliberately withheld birth times use noon on that date in the birthplace's time zone; `isBirthTimeKnown` is false, and loading the record restores an unknown time so houses and angles remain absent. The actual withheld time is never used to compute the persisted datetime.
+The lexicon is in `lexicons/garden/myles/aster/chart.json`. It stores an optional `name`, given for someone else's chart, `bornAt` as a datetime, `isBirthTimeKnown`, a `location` reference to `community.lexicon.location.geo#main`, IANA `timeZone`, house system and `updatedAt`. Geo coordinates are separate decimal strings, with an optional location name. Birth date remains required input. Unknown or deliberately withheld birth times use noon on that date in the birthplace's time zone; `isBirthTimeKnown` is false, and loading the record restores an unknown time so houses and angles remain absent. The actual withheld time is never used to compute the persisted datetime.
 
 Optional `aiPreferences` references `community.lexicon.preference.ai#preferenceSet`. The four supported preferences are training, embedding, inference and synthetic content; each declares `allow` and its own `updatedAt`. For this chart, `inference` covers sending chart data to an AI model, including a hosted LLM, to generate text such as a horoscope. `syntheticContent` can separately describe permission for the resulting generated content. Aster treats omitted `aiPreferences` and any omitted preference, including `inference`, as denied: chart data must not be sent to an AI model without an explicit `allow: true`. This embeds chart-specific metadata, not a standalone account-wide AI record, and does not enforce what other applications do. The current form preserves preferences from loaded records but does not yet provide controls for editing them.
 
@@ -49,13 +49,14 @@ Space access is not end-to-end encryption. Your PDS and authorized Space partici
 
 Every lexicon Aster uses is installed with the `lex` CLI from `@atproto/lex` and tracked in the root `lexicons.json` manifest, which pins each one by CID. `lex install` writes them to the root `lexicons/` directory; commit both.
 
-- Aster's own drafts are authored here, under `lexicons/garden/myles/aster/`: the chart, its Space type, and `releaseNotes`, the content of each changelog document. Since they aren't published yet, the manifest's `directory` resolver points at this folder, and `lex install` symlinks them into the root `lexicons/`. Edit them here, never through the symlinks, and keep hand-written files out of the root `lexicons/`: `lex install` deletes JSON files there that the manifest doesn't list.
+- Aster's chart and its Space type are published, and installed from the network by CID like the rest. To change one, publish a new version, then install it.
+- `releaseNotes`, the content of each changelog document, is still a draft, authored here under `lexicons/garden/myles/aster/`. The manifest's `directory` resolver points at this folder, and `lex install` symlinks it into the root `lexicons/`. Edit it here, never through the symlink, and keep hand-written files out of the root `lexicons/`: `lex install` deletes JSON files there that the manifest doesn't list.
 - `community.lexicon.location.geo`, `community.lexicon.preference.ai`, `site.standard.document`, `site.standard.publication` and `app.bsky.feed.post`, with their dependencies, are fetched from the network. They're MIT-licensed by Lexicon Community; the licence is kept at `lexicons/community/LICENSE`.
 - The `com.atproto.space.*` endpoints aren't published as resolvable lexicons during the alpha, so they can't be installed yet.
 
 `npm run lexicons:build` runs `lex build`, generating TypeScript schemas for every installed lexicon in `src/lexicons/`. Code imports a lexicon's namespace, such as `import * as siteDocument from "@/lexicons/site/standard/document"`, for its types, its `$nsid` and its validators. The `com.atproto.repo.*` methods come with `@atproto/lex-client` itself. The generated files are committed, so every tool sees them without a build step; they are never edited by hand, and formatting, linting and `astro check` skip them.
 
-After changing the manifest or Aster's drafts:
+After changing the manifest or the `releaseNotes` draft:
 
 1. Run `npm run lexicons:install`.
 2. Run `npm run lexicons:build`.
@@ -88,4 +89,4 @@ The Space's consent label is `title: "aster.myles.garden"`, using the field supp
 
 Tests validate both declarations with `@atproto/lex-document` and validate emitted records against the chart schema compiled by the same SDK. Runtime validation now counts the place-name bound as UTF-8 bytes and checks `updatedAt` with the protocol's datetime validator. Regression tests reproduce both mismatches before their fixes.
 
-The Space type is `garden.myles.aster.space`, dedicated to Aster, with the display title `aster.myles.garden`. It declares only `garden.myles.aster.chart`. Other garden apps should use separate Space types so their read grants do not include birth details. Renaming a Space type does not migrate data already saved under it. Sign in again after a rename to grant access to the new type. Both declarations still require publication and DNS resolution before live OAuth can succeed.
+The Space type is `garden.myles.aster.space`, dedicated to Aster, with the display title `aster.myles.garden`. It declares only `garden.myles.aster.chart`. Other garden apps should use separate Space types so their read grants do not include birth details. Renaming a Space type does not migrate data already saved under it. Sign in again after a rename to grant access to the new type. Both declarations are published, so a provider can resolve them during OAuth consent.
